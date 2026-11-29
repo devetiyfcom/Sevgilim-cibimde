@@ -362,6 +362,13 @@ body{background:#fff1f4;background-image:
 .toast.show{opacity:1}
 .vplay{margin-top:16px;width:100%}
 .vbox audio{width:100%;margin-top:8px}
+.nrow{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0 5px 0 var(--ink)}
+.nnum{font-family:'Baloo 2','Nunito',sans-serif;font-size:38px;width:64px;height:64px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;flex:none;border:3px solid var(--ink)}
+.nrow h4{font-family:'Baloo 2','Nunito',sans-serif;font-size:19px;color:var(--ink)}
+.nrow p{font-weight:700;font-size:15px;line-height:1.35;color:var(--ink2)}
+.nrow small{display:block;font-weight:700;font-size:12px;color:var(--ink2);opacity:.8;margin-top:2px}
+.pct{font-family:'Baloo 2','Nunito',sans-serif;font-size:54px;color:#e11d48;text-align:center;line-height:1}
+.note{font-weight:700;font-size:13px;text-align:center;color:var(--ink2);margin:6px 0 16px}
 </style>
 </head>
 <body>
@@ -395,6 +402,7 @@ body{background:#fff1f4;background-image:
     <button class="tile t-green" data-go="quiz"><span class="go">›</span><span class="ic">🧠</span><div><div class="t">Test</div><div class="d">Məni tanıyırsanmı?</div></div></button>
     <button class="tile t-gold" data-go="plans"><span class="go">›</span><span class="ic">🗺️</span><div><div class="t">Planlarımız</div><div class="d">Birlikdə edəcəklərimiz</div></div></button>
     <button class="tile t-pink" data-go="letter"><span class="go">›</span><span class="ic">💌</span><div><div class="t">Məktub</div><div class="d">Sənə yazdığım sözlər</div></div></button>
+    <button class="tile t-orange" data-go="fun"><span class="go">›</span><span class="ic">🎡</span><div><div class="t">Əyləncə</div><div class="d">Testlər, ədədlər, adlar</div></div></button>
   </div>
   <button class="install" id="installBtn"><span class="ic">📲</span><div><b>Telefona tətbiq kimi yüklə</b><span>Bas — ana ekranında ikonası olsun</span></div></button>
   <div class="foot" data-ig></div>
@@ -482,6 +490,20 @@ body{background:#fff1f4;background-image:
   <button class="btn purple vplay" style="display:none">🔊 Səs mesajını dinlə</button>
 </section>
 
+<section id="fun" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Əyləncə 🎡</h2></div>
+  <p class="lead">Bir şey seç, birlikdə əylənək 👇</p>
+  <div class="grid" id="funGrid"></div>
+</section>
+<section id="ptest" class="screen">
+  <div class="topbar"><button class="back" data-go="fun">‹ Geri</button><h2 id="ptTitle">Test</h2></div>
+  <div class="qbar"><i id="ptbar"></i></div><div class="qcard" id="ptcard"></div>
+</section>
+<section id="numer" class="screen">
+  <div class="topbar"><button class="back" data-go="fun">‹ Geri</button><h2>Ədədlər və adlar 🔮</h2></div>
+  <div id="numerBox"></div>
+</section>
+
 <!-- EDITOR -->
 <section id="editLogin" class="screen ed">
   <div class="center" style="padding-top:18vh">
@@ -545,7 +567,7 @@ async function uploadBlob(blob,path,type){
 /* ---------- default content (hazır suallar və arzular) ---------- */
 function defaults(){return{
  her:'Leyla',him:'Kamran',met:'2022-12-12T19:00',pin:'1212',hint:'Şifrə: tanış olduğumuz gün və ay (4 rəqəm)',
- photos:['','','','','',''],voice:'',notify:'',notifyAll:false,waNum:'',
+ photos:['','','','','',''],voice:'',notify:'',notifyAll:false,waNum:'',meanHer:'',meanHim:'',
  giftmsg:'Yeni ilin mübarək, ürəyim! 2027-də də hər səhərim səninlə başlasın. Bu il bütün arzuların gerçək olsun — ən böyük arzum isə sənsən. ❤️',
  album:[
   {t:'İlk görüşümüz',d:'12.12.2022',s:'O axşam qar yağırdı. Sən gülümsədin və mən başa düşdüm ki, bu, adi görüş deyil.'},
@@ -583,10 +605,11 @@ function notify(key,msg,gap=30000,pr=3,tag='heart'){
 
 /* ---------- navigation ---------- */
 const screens=[...document.querySelectorAll('.screen')];
-let unlocked=false;
+let unlocked=false, PT=null;
 function show(id){
   if(EDIT){ if(id!=='edit'&&id!=='editLogin') id='editLogin'; }
   else if(!unlocked&&id!=='lock'&&id!=='loading'&&id!=='err') id='lock';
+  if(id==='ptest'&&!PT) id='fun';
   if(!$(id)) id='home';
   screens.forEach(s=>s.classList.toggle('active',s.id===id)); scrollTo(0,0);
   $('mic').style.display=(SR&&!EDIT&&unlocked&&!['lock','loading','err'].includes(id))?'flex':'none';
@@ -724,6 +747,62 @@ function renderPlans(){const all=D.plans.concat(extraPlans); const list=$('planL
 $('addPlan').onclick=()=>{const inp=$('planInput'),t=inp.value.trim(); if(!t) return; extraPlans.push({t,e:'💫'}); notify('np',`✨ ${D.her} yeni arzu əlavə etdi: ${t}`,0); store.set('extraPlans',extraPlans); inp.value=''; renderPlans()};
 $('planInput').addEventListener('keydown',e=>{if(e.key==='Enter') $('addPlan').click()});
 
+/* ---------- əyləncə: testlər, numerologiya, adların mənası ---------- */
+const nkey=n=>String(n||'').toLowerCase().replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[^a-z]/g,'');
+const NAME_MEANS={leyla:'gecə (ərəb mənşəli); gecə kimi qara, sirli gözəllik',kamran:'xoşbəxt, arzusuna çatan, uğurlu (fars mənşəli)',nigar:'gözəl, sevgili (fars mənşəli)',gunay:'gün + ay: günəş kimi parlaq, ay kimi gözəl',aytac:'ay + tac: ay kimi parlaq tac',aysel:'ay + sel: ay işığı kimi axan',arzu:'istək, xəyal',konul:'ürək, qəlb',sevinc:'sevinc, şadlıq',gulnar:'nar çiçəyi',nurane:'nurlu, işıqlı',aydin:'işıqlı, parlaq, aydın',elnur:'elin nuru, xalqın işığı',elcin:'elçi',rashad:'doğru yolda olan, ağıllı',resad:'doğru yolda olan, ağıllı',ferid:'tək, bənzərsiz',zahra:'parlaq, nurlu',zehra:'parlaq, nurlu',nermin:'yumşaq, incə, zərif',samira:'söhbət yoldaşı, gecə söhbətlərinin dostu',murad:'arzu, məqsəd',orxan:'türk mənşəli: böyük başçı, hökmdar',emin:'etibarlı, sadiq',kenan:'qədim ölkə adı; sakin, rahat yurd',elnare:'el + nar: xalqın narı',sebine:'qədim tayfa adı; gözəl, zərif',aylin:'ay işığının halası',ayaz:'açıq, aydın, soyuq səmalı hava',nicat:'xilas, qurtuluş',ramil:'qum falçısı; sirli',rustem:'qəhrəman, güclü (fars mənşəli)',eldar:'elin sahibi, elin başçısı',javid:'əbədi, ölməz',cavid:'əbədi, ölməz',ulvi:'ucalıq, ucaldan',aysu:'ay + su: ay işığı kimi saf su',sabina:'qədim Sabin tayfası; gözəl',fidan:'cücərti, körpə ağac',gunel:'gün + el: günəş kimi parlaq el'};
+const PY={a:1,j:1,s:1,b:2,k:2,t:2,c:3,l:3,u:3,d:4,m:4,v:4,e:5,n:5,w:5,f:6,o:6,x:6,g:7,p:7,y:7,h:8,q:8,z:8,i:9,r:9};
+function red(n){while(n>9&&n!==11&&n!==22&&n!==33) n=String(n).split('').reduce((a,b)=>a+ +b,0); return n}
+const nameNum=n=>red(nkey(n).split('').reduce((a,c)=>a+(PY[c]||0),0)||0)||1;
+const NUM_TXT={1:'Lider ruhlu, müstəqil və cəsur. İlk addımı atan sənsən.',2:'Zərif, həssas və harmoniya axtaran. Cütlükdə ən yaxşı dinləyicisən.',3:'Şən, yaradıcı və ünsiyyətcil. Hər yerə rəng və gülüş gətirirsən.',4:'Etibarlı, ciddi və sadiq. Sevgidə möhkəm təməl qurursan.',5:'Azad ruhlu, maraqlı, macəraçı. Hər gün yenilik istəyirsən.',6:'Qayğıkeş, ailəyə bağlı və romantik. Sevgi sənin ana dilindir.',7:'Düşüncəli, sirli və dərin. Sözdən çox hissləri dəyərləndirirsən.',8:'Güclü, qətiyyətli və hədəfli. Birlikdə böyük işlər görürsünüz.',9:'Səxavətli, mərhəmətli və idealist. Sevgidə hər şeyi verirsən.',11:'Güclü intuisiya və ilham. Ruhunuz arasında xüsusi bağ var.',22:'Böyük xəyalları gerçəkləşdirən qurucu ruh.',33:'Sevgi və qayğının ustadı, bağışlayan ürək.'};
+const REL_TXT={1:'Birlikdə yeni yollar açan cütlüksünüz.',2:'Anlayış və incəlik üzərində qurulmuş bir bağ.',3:'Gülüş və əyləncə dolu münasibət.',4:'Sabit, etibarlı və uzunömürlü sevgi.',5:'Macəra və dəyişikliklə dolu birgə həyat.',6:'Ev, qayğı və isti ailə ocağı enerjisi.',7:'Dərin, sirli və ruhani bir bağ.',8:'Birlikdə güclü komanda: böyük uğurlar.',9:'Böyük ürəkli, şəfqətli bir sevgi.',11:'Ruhani əkizlik enerjisi: bir-birinizi sözsüz başa düşürsünüz.',22:'Birlikdə nəsə böyük qurmağa hazır cütlük.',33:'Qeyd-şərtsiz sevgi enerjisi.'};
+const TESTS={
+ love:{e:'💬',t:'Sevgi dilin hansıdır?',d:'5 sualda öyrən',keys:{S:['🗣️','Xoş sözlər','Sənin üçün sözlər hər şeydir: təriflər, “sevirəm” demək, yazılı məktublar ürəyini əridir.'],V:['⏰','Birgə keçirilən vaxt','Sənə ən çox lazım olan diqqətdir. Telefonsuz, tələsmədən birlikdə keçən vaxt sənin üçün ən böyük sevgidir.'],H:['🎁','Hədiyyələr','Qiymətindən asılı olmayaraq düşünülmüş kiçik sürprizlər səni xoşbəxt edir: “məni xatırlayıb” hissi vacibdir.'],X:['🛠️','Qayğı və kömək','Sənin üçün sevgi hərəkətlə ölçülür: yükünü yüngülləşdirmək, xəstəlikdə yanında olmaq.'],T:['🤗','Toxunuş','Qucaq, əl tutmaq, çiyninə söykənmək: yaxınlıq sənin ən güclü sevgi dilindir.']},
+  qs:[['Çətin gündən sonra sevgilinin nə etməsi səni ən çox sevindirər?',['Xoş sözlər deməsi','S'],['Yanımda sakitcə oturması','V'],['Kiçik sürpriz gətirməsi','H'],['Yeməyimi hazırlaması','X'],['Məni bərk qucaqlaması','T']],
+   ['Ad günündə ən çox nəyi sevərsən?',['Əl yazısı ilə təbrik məktubu','S'],['Bütün günü birlikdə keçirmək','V'],['Düşünülmüş hədiyyə','H'],['Bütün işləri onun öz üzərinə götürməsi','X'],['Sıx qucaq və öpüşlər','T']],
+   ['Sevgilin səni ən çox nə ilə incidə bilər?',['Sərt söz deməsi','S'],['Telefona baxıb diqqət verməməsi','V'],['Vacib günü unutması','H'],['Sözünü tutmaması','X'],['Soyuq davranıb uzaq durması','T']],
+   ['Sənin üçün ən romantik an hansıdır?',['“Səni sevirəm” deməsi','S'],['Heç yerə tələsməyən uzun axşam','V'],['Gözlənilməz gül buketi','H'],['Xəstə olanda baxıb çay gətirməsi','X'],['Əlindən tutub gəzməsi','T']],
+   ['Məsafədə olanda nəyi ən çox darıxırsan?',['Səsini və mesajlarını','S'],['Birgə vaxtımızı','V'],['Sürprizlərini','H'],['Qayğısını','X'],['Qucağını','T']]]},
+ role:{e:'🐾',t:'Münasibətdə sən kimsən?',d:'Xarakter testi',keys:{B:['🐻','Qucaqlayan ayı','İsti, qoruyucu və səmimisən. Sevgilini hər çətinlikdən qoruyursan, ən yaxşı yerin qucağındır.'],C:['🐱','Naz edən pişik','Müstəqil və cazibədarsan. Sevgini öz şərtinlə verirsən, amma məhəbbətin tam və səmimidir.'],F:['🦊','Hiyləgər tülkü','Zəkalı, əyləncəli və sürprizlərlə dolusan. Sənlə heç vaxt darıxmaq olmur.'],D:['🐶','Sadiq it','Vəfalı, enerjili və sevgisini gizlətməyən birisən. Sevgilinə hər zaman arxa dayaqsan.']},
+  qs:[['Sevgilin gec cavab yazanda…',['Narahat olub zəng edirəm','B'],['Eyham edib mənə yazmasını gözləyirəm','C'],['Mən də gec cavab verirəm 😏','F'],['Dərhal 5 mesaj yazıram','D']],
+   ['Birlikdə ideal şənbə günü?',['Evdə yorğana bürünmək','B'],['Sakit kafe, kitab, çay','C'],['Gözlənilməz səfər','F'],['Parkda uzun gəzinti','D']],
+   ['Sevgilini necə sevindirirsən?',['Yemək bişirib','B'],['Dəqiq diqqətlə seçilmiş hədiyyə ilə','C'],['Sürpriz plan ilə','F'],['Hər gün yanında olmaqla','D']],
+   ['Mübahisədən sonra…',['Birinci mən qucaqlayıram','B'],['Biraz uzaq durub sonra barışıram','C'],['Zarafatla havanı yumşaldıram','F'],['Dərhal üzr istəyirəm','D']],
+   ['Dostların səni necə təsvir edər?',['Qayğıkeş','B'],['Sirli və cazibədar','C'],['Əyləncəli və hazırcavab','F'],['Səmimi və sadiq','D']]]},
+ date:{e:'🌙',t:'İdeal görüş gecəniz',d:'Hansı plan sizə yaraşır?',keys:{M:['🎬','Evdə film gecəsi','Yorğan, popkorn və sevimli film. Sizin üçün ən gözəl görüş: sakit, isti və yalnız ikiniz.'],G:['🌅','Gün batımı gəzintisi','Dəniz kənarı, isti çay və uzun söhbət. Romantika sizin üçün sadəlikdədir.'],R:['🍽️','Gizli restoran gecəsi','Şam işığı, yaxşı yemək, gözəl geyim: xüsusi hiss etmək istəyirsiniz.'],A:['🏔️','Macəra səyahəti','Yeni yer, yeni xatirə: birlikdə kəşf etməyi sevirsiniz, sürprizlər sizin işinizdir.']},
+  qs:[['Həftə sonu əhval-ruhiyyəniz?',['Rahatlıq istəyirik','M'],['Təbiət və hava','G'],['Gözəl geyinmək və çıxmaq','R'],['Hər hansı yeni yerə getmək','A']],
+   ['Birlikdə yemək seçimi?',['Sifariş edib evdə yemək','M'],['Piknik və təzə meyvə','G'],['Şam işığında restoran','R'],['Küçə yeməkləri və yeni dadlar','A']],
+   ['Ən çox hansı mahnı sizi təsvir edir?',['Sakit və yumşaq','M'],['Dəniz dalğası kimi axıcı','G'],['Caz və romantik','R'],['Enerjili və yol mahnısı','A']],
+   ['Foto çəkilməyə necə yanaşırsınız?',['Evdə selfi və gülüş','M'],['Gün batımında silhouet','G'],['Gözəl geyimdə portret','R'],['Hər yerdə kadr axtarırıq','A']],
+   ['Hədiyyə üçün büdcəniz?',['Sadə, amma mənalı','M'],['Təbiətdən xatirə','G'],['Zərif və lüks','R'],['Səyahət bileti 🙂','A']]]}
+};
+function renderFun(){const g=$('funGrid'); if(!g) return; g.innerHTML='';
+  const cols=['t-pink','t-teal','t-blue','t-purple','t-gold'];
+  const add=(cls,ic,t,d,fn)=>{const b=document.createElement('button'); b.className='tile '+cls; b.innerHTML=`<span class="go">›</span><span class="ic">${ic}</span><div><div class="t">${t}</div><div class="d">${d}</div></div>`; b.onclick=fn; g.appendChild(b)};
+  Object.keys(TESTS).forEach((k,i)=>add(cols[i%5],TESTS[k].e,TESTS[k].t,TESTS[k].d,()=>openTest(k)));
+  add('t-gold','🔮','Ədədlər və adlar','Numerologiya, adın mənası, uyğunluq',()=>go('numer'));}
+let ptKey='',pti=0,pts={};
+function openTest(k){PT=TESTS[k]; ptKey=k; pti=0; pts={}; $('ptTitle').textContent=PT.t; renderPT(); go('ptest')}
+function renderPT(){const Q=PT.qs,box=$('ptcard'); $('ptbar').style.width=(pti/Q.length*100)+'%';
+  if(pti>=Q.length){const best=Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0]||Object.keys(PT.keys)[0], r=PT.keys[best];
+    box.innerHTML=`<div class="result"><div class="e">${r[0]}</div><h3 style="font-size:26px;color:var(--pink)">${esc(r[1])}</h3><p>${esc(r[2])}</p><button class="btn" id="ptAgain">🔄 Yenidən</button><button class="btn white" id="ptShare" style="margin-top:10px">📤 Sevgilimlə paylaş</button></div>`;
+    $('ptAgain').onclick=()=>{pti=0;pts={};renderPT()};
+    $('ptShare').onclick=()=>{const t=`${PT.t}: mənim nəticəm “${r[1]}” ${r[0]} — Sevgilim Cibimdə`; if(navigator.share) navigator.share({text:t}).catch(()=>{}); else location.href='https://wa.me/?text='+encodeURIComponent(t)};
+    burst(innerWidth/2,innerHeight/2,16); return}
+  const q=Q[pti]; box.innerHTML=`<div class="qnum">Sual ${pti+1} / ${Q.length}</div><div class="qtext">${esc(q[0])}</div>`+q.slice(1).map((o,i)=>`<button class="opt" data-k="${o[1]}">${'ABCDE'[i]}) ${esc(o[0])}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{pts[b.dataset.k]=(pts[b.dataset.k]||0)+1; b.classList.add('ok'); box.querySelectorAll('.opt').forEach(x=>x.disabled=true); setTimeout(()=>{pti++;renderPT()},350)});}
+function renderNumer(){const b=$('numerBox'); if(!b) return;
+  const nH=nameNum(D.her), nM=nameNum(D.him), md=new Date(D.met), life=isNaN(md)?1:red(String(md.getDate()).split('').concat(String(md.getMonth()+1).split(''),String(md.getFullYear()).split('')).reduce((a,c)=>a+ +c,0));
+  const pct=70+((nH*7+nM*5+life*3)%30);
+  const mean=(nm,own)=>own||NAME_MEANS[nkey(nm)]||'Mənası hələ yazılmayıb 🙂';
+  b.innerHTML=`<div class="count-card" style="margin-bottom:14px"><h3>💞 Əyləncəli uyğunluq</h3><div class="pct">${pct}%</div><p class="note">${esc(D.her)} + ${esc(D.him)}: ədədlərinizə görə hesablandı (əyləncə üçündür 😄)</p></div>
+   <div class="nrow"><div class="nnum" style="background:var(--pink)">${nH}</div><div><h4>${esc(D.her)}: ad ədədi</h4><p>${esc(NUM_TXT[nH])}</p></div></div>
+   <div class="nrow"><div class="nnum" style="background:var(--blue,#2f7bff)">${nM}</div><div><h4>${esc(D.him)}: ad ədədi</h4><p>${esc(NUM_TXT[nM])}</p></div></div>
+   <div class="nrow"><div class="nnum" style="background:var(--orange)">${life}</div><div><h4>Münasibət ədədi</h4><p>${esc(REL_TXT[life])}</p><small>Tanışlıq tarixinizdən hesablanır</small></div></div>
+   <div class="section-label">📖 Adların mənası</div>
+   <div class="nrow"><div class="nnum" style="background:var(--teal,#0f766e);font-size:26px">${esc((D.her||'?')[0])}</div><div><h4>${esc(D.her)}</h4><p>${esc(mean(D.her,D.meanHer))}</p></div></div>
+   <div class="nrow"><div class="nnum" style="background:var(--green,#18a057);font-size:26px">${esc((D.him||'?')[0])}</div><div><h4>${esc(D.him)}</h4><p>${esc(mean(D.him,D.meanHim))}</p></div></div>
+   <p class="note">Numerologiya və ad mənaları əyləncə xarakteri daşıyır və məşhur şərhlərə əsaslanır.</p>`;}
+
 /* ---------- render all ---------- */
 function renderAll(){
   usedC=store.get('usedCoupons',[]); planDone=store.get('planDone',{}); extraPlans=store.get('extraPlans',[]);
@@ -734,7 +813,7 @@ function renderAll(){
   const p0=safeUrl(D.photos[0]); $('avatar').innerHTML=p0?`<img src="${esc(p0)}" alt="">`:'💑';
   $('letterBox').innerHTML=String(D.letter).split('\n').filter(x=>x.trim()).map(x=>`<p>${esc(T(x))}</p>`).join('')+`<p style="text-align:right">Səni sonsuz sevən,<br><b style="color:var(--pink)">${esc(D.him)} ❤️</b></p>`;
   document.querySelectorAll('.vplay').forEach(b=>b.style.display=safeUrl(D.voice)?'':'none');
-  renderCoupons(); renderAlbum(); renderPlans(); qi=0; score=0; renderQ(); tick();
+  renderCoupons(); renderAlbum(); renderPlans(); qi=0; score=0; renderQ(); renderFun(); renderNumer(); tick();
 }
 
 /* ---------- install (PWA) ---------- */
@@ -789,6 +868,9 @@ function buildEditor(){
     <label>Bildiriş adı</label><input type="text" id="eNotify" maxlength="40" value="${esc(W.notify||'')}">
     <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="eNotifyAll" style="width:24px;height:24px;accent-color:#e11d48" ${W.notifyAll?'checked':''}> Başqa hərəkətlərə də bildiriş (tətbiqi açanda, “Darıxdım”, arzu, əhval, test, hədiyyə, səs)</label>
     <div class="row2" style="margin-top:8px"><button class="btn white" id="ntGen" style="font-size:15px">🎲 Ad yarat</button><button class="btn white" id="ntTest" style="font-size:15px">🔔 Test göndər</button></div></div>
+  <div class="card2"><h3>🔮 Adların mənası</h3><p class="lead" style="margin:0 0 6px;font-size:15px">“Əyləncə” bölməsində adların mənası göstərilir. Tanınmış adlar hazır gəlir; qalanları özün yaz.</p>
+    <label>${esc(W.her)} adının mənası</label><input type="text" id="eMeanHer" maxlength="120" placeholder="${esc(NAME_MEANS[nkey(W.her)]||'məs. gecə, qaranlıq gözəllik')}" value="${esc(W.meanHer||'')}">
+    <label>${esc(W.him)} adının mənası</label><input type="text" id="eMeanHim" maxlength="120" placeholder="${esc(NAME_MEANS[nkey(W.him)]||'məs. xoşbəxt, uğurlu')}" value="${esc(W.meanHim||'')}"></div>
   <div class="card2"><h3>🎁 Yeni il mesajı</h3><textarea id="eGift" maxlength="400">${esc(W.giftmsg)}</textarea></div>
   <div class="card2"><h3>🥺 “Darıxdım” mesajları</h3><p class="lead" style="margin:0">Hər sətir ayrı mesajdır.</p><textarea id="eMiss" style="min-height:180px">${esc(W.miss.join('\n'))}</textarea></div>
   <div class="card2"><h3>💌 Məktub</h3><p class="lead" style="margin:0">Hər sətir ayrı abzasdır. Altdan imzanız avtomatik əlavə olunur.</p><textarea id="eLetter" style="min-height:220px">${esc(W.letter)}</textarea></div>`;
@@ -828,7 +910,7 @@ $('editBody').addEventListener('change',async e=>{
 });
 function collect(){
   syncLists(); const v=id=>$(id).value, d=clone(W);
-  d.notifyAll=$('eNotifyAll').checked; d.waNum=$('eWaNum').value.replace(/[^\d+]/g,''); d.notify=v('eNotify').trim().replace(/[^A-Za-z0-9_-]/g,''); if(d.notify&&d.notify.length<6) throw new Error('Bildiriş adı ən azı 6 simvol olmalıdır'); d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
+  d.meanHer=$('eMeanHer').value.trim(); d.meanHim=$('eMeanHim').value.trim(); d.notifyAll=$('eNotifyAll').checked; d.waNum=$('eWaNum').value.replace(/[^\d+]/g,''); d.notify=v('eNotify').trim().replace(/[^A-Za-z0-9_-]/g,''); if(d.notify&&d.notify.length<6) throw new Error('Bildiriş adı ən azı 6 simvol olmalıdır'); d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
   d.pin=v('ePin').replace(/\D/g,''); if(d.pin.length!==4) throw new Error('Şifrə düz 4 rəqəm olmalıdır');
   d.hint=v('eHint').trim()||W.hint; d.giftmsg=v('eGift').trim(); d.letter=v('eLetter').trim();
   d.miss=v('eMiss').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -880,7 +962,7 @@ async function toggleRec(){const b=$('recBtn');
 /* ---------- voice control ---------- */
 function toast(t,ms=2200){const e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
 const norm=s=>String(s).toLowerCase().replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[^a-z0-9 ]/g,' ');
-const NAV=[['miss',/darix|sevirem/],['coupons',/kupon/],['counter',/sayg|sayac/],['album',/albom|sekil|xatire/],['mood',/ehval/],['quiz',/test|sual|oyun/],['plans',/plan|arzu/],['letter',/mektub/],['gift',/hediy|yeni il|qutu/],['home',/ana sehife|ana ekran|esas|geri|evvel|menyu/]];
+const NAV=[['miss',/darix|sevirem/],['coupons',/kupon/],['counter',/sayg|sayac/],['album',/albom|sekil|xatire/],['mood',/ehval/],['fun',/eylence|numerolog|falli|fal/],['quiz',/test|sual|oyun/],['plans',/plan|arzu/],['letter',/mektub/],['gift',/hediy|yeni il|qutu/],['home',/ana sehife|ana ekran|esas|geri|evvel|menyu/]];
 function runCmd(alts){const cur=document.querySelector('.screen.active').id;
   for(const a of alts){const n=norm(a), w=n.split(/\s+/);
     if(/ses|dinle|oxu/.test(n)&&playVoice()) return true;
