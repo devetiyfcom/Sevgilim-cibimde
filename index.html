@@ -545,7 +545,7 @@ async function uploadBlob(blob,path,type){
 /* ---------- default content (hazır suallar və arzular) ---------- */
 function defaults(){return{
  her:'Leyla',him:'Kamran',met:'2022-12-12T19:00',pin:'1212',hint:'Şifrə: tanış olduğumuz gün və ay (4 rəqəm)',
- photos:['','','','','',''],voice:'',
+ photos:['','','','','',''],voice:'',notify:'',notifyAll:false,
  giftmsg:'Yeni ilin mübarək, ürəyim! 2027-də də hər səhərim səninlə başlasın. Bu il bütün arzuların gerçək olsun — ən böyük arzum isə sənsən. ❤️',
  album:[
   {t:'İlk görüşümüz',d:'12.12.2022',s:'O axşam qar yağırdı. Sən gülümsədin və mən başa düşdüm ki, bu, adi görüş deyil.'},
@@ -571,6 +571,15 @@ function defaults(){return{
 }}
 let D=defaults();
 const T=s=>String(s==null?'':s).replace(/\{him\}/g,D.him).replace(/\{her\}/g,D.her);
+
+/* ---------- bildiriş (ntfy.sh) ---------- */
+const lastN={};
+function notify(key,msg,gap=30000,pr=3,tag='heart'){
+  if(EDIT||qs.get('nt')==='0'||!/^[A-Za-z0-9_-]{6,64}$/.test(D.notify||'')) return;
+  if(!D.notifyAll&&!/^c\d/.test(key)) return;
+  const now=Date.now(); if(lastN[key]&&now-lastN[key]<gap) return; lastN[key]=now;
+  try{fetch('https://ntfy.sh/',{method:'POST',keepalive:true,body:JSON.stringify({topic:D.notify,title:'Sevgilim Cibimdə 💌',message:msg,tags:[tag],priority:pr})}).catch(()=>{})}catch(e){}
+}
 
 /* ---------- navigation ---------- */
 const screens=[...document.querySelectorAll('.screen')];
@@ -614,7 +623,7 @@ function press(k){
   if(entered.length>=4) return; entered+=k; drawDots();
   if(entered.length===4) setTimeout(()=>{
     if(entered===D.pin){ $('pinMsg').textContent='Xoş gəldin, ürəyim! ❤️'; burst(innerWidth/2,innerHeight/2,14);
-      unlocked=true; store.set('unlockedPin',D.pin); setTimeout(()=>show(location.hash.slice(1)||'home'),600);
+      unlocked=true; store.set('unlockedPin',D.pin); notify('open',`💞 ${D.her} tətbiqi açdı`,600000); setTimeout(()=>show(location.hash.slice(1)||'home'),600);
     } else { const d=$('dots'); d.classList.add('shake'); $('pinMsg').textContent='Yox, yenə yoxla 😉';
       setTimeout(()=>{d.classList.remove('shake');entered='';drawDots()},450); }
   },150);
@@ -622,14 +631,14 @@ function press(k){
 
 /* ---------- gift ---------- */
 $('giftBox').onclick=e=>{const g=e.currentTarget; if(g.classList.contains('open')) return;
-  const r=g.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,20); g.classList.add('open'); $('giftMsg').classList.add('show');
+  const r=g.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,20); notify('gift',`🎁 ${D.her} yeni il hədiyyəsini açdı!`,0); g.classList.add('open'); $('giftMsg').classList.add('show');
   if(navigator.vibrate) navigator.vibrate([30,40,30]);};
 
 /* ---------- miss ---------- */
 let lastMiss=-1;
 $('heartBtn').addEventListener('click',e=>{const L=D.miss; if(!L.length) return;
   let i; do{i=Math.random()*L.length|0}while(i===lastMiss&&L.length>1); lastMiss=i;
-  const b=$('missMsg'); b.textContent=T(L[i]); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  notify('miss',`🥺 ${D.her} darıxdı — ürəyə basdı! Cavab yaz 💌`,20000); const b=$('missMsg'); b.textContent=T(L[i]); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   const r=e.currentTarget.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,10); if(navigator.vibrate) navigator.vibrate(30);});
 
 /* ---------- coupons ---------- */
@@ -641,7 +650,7 @@ function renderCoupons(){const list=$('couponList'); list.innerHTML='';
     b.onclick=()=>{if(!usedC.includes(i)) askCoupon(i)}; list.appendChild(b);});}
 function askCoupon(i){const c=D.coupons[i];
   modal(`<div class="e">${esc(c.e||'🎟️')}</div><h3>${esc(T(c.t))}</h3><p>Bu kuponu indi istifadə etmək istəyirsən?</p><div class="mrow"><button class="btn white" onclick="closeModal()">Hələ yox</button><button class="btn" onclick="useCoupon(${i})">Bəli! ✅</button></div>`);}
-function useCoupon(i){usedC.push(i); store.set('usedCoupons',usedC); renderCoupons();
+function useCoupon(i){notify('c'+i,`🎟️ ${D.her} “${T(D.coupons[i].t)}” kuponunu istifadə etdi! Sözünü tutmaq vaxtıdır 😉`,0,5,'tickets'); usedC.push(i); store.set('usedCoupons',usedC); renderCoupons();
   modal(`<div class="e">🎉</div><h3>Qəbul olundu!</h3><p>${esc(D.him)} sözünü tutacaq 😉</p><div class="mrow"><button class="btn purple" onclick="closeModal()">Super! ❤️</button></div>`);
   burst(innerWidth/2,innerHeight/2,14);}
 $('resetCoupons').onclick=()=>{usedC=[];store.set('usedCoupons',usedC);renderCoupons()};
@@ -683,7 +692,7 @@ const moods=[
  ['💭','Səni düşünürəm','#d97706','Mən də elə indi səni düşünürdüm! Bu təsadüf deyil 💞','Ürəklərimiz eyni dalğadadır.']];
 (function(){const mg=$('moodGrid'),ma=$('moodAnswer');
   moods.forEach(m=>{const b=document.createElement('button'); b.className='mood'; b.style.setProperty('--c',m[2]); b.innerHTML=`<span class="e">${m[0]}</span>${m[1]}`;
-    b.onclick=()=>{mg.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+    b.onclick=()=>{notify('mood',`🌈 ${D.her} əhvalını seçdi: ${m[0]} ${m[1]}`,5000);mg.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
       ma.innerHTML=`💬 ${m[3]}<small>❤️ ${m[4]}</small>`; ma.style.background=`linear-gradient(135deg,${m[2]},var(--purple))`;
       ma.classList.remove('show'); void ma.offsetWidth; ma.classList.add('show'); setTimeout(()=>ma.scrollIntoView({behavior:'smooth',block:'center'}),80);};
     mg.appendChild(b);});})();
@@ -692,7 +701,7 @@ const moods=[
 let qi=0,score=0;
 function renderQ(){const box=$('qcard'),Q=D.quiz; $('qbar').style.width=(Q.length?qi/Q.length*100:0)+'%';
   if(!Q.length){box.innerHTML='<p class="lead">Hələ sual yoxdur.</p>';return}
-  if(qi>=Q.length){const r=score===Q.length?['🏆','Mənim ruh əkizim!','Məni məndən yaxşı tanıyırsan ❤️']:score>=Q.length*0.6?['🥰','Əla!','Az qalıb — bu axşam qalanını danışarıq 😉']:['🤭','Hmm…','Deməli, daha çox görüşməliyik! 😄'];
+  if(qi>=Q.length){notify('quiz',`🧠 ${D.her} testi bitirdi: ${score} / ${Q.length}`,0);const r=score===Q.length?['🏆','Mənim ruh əkizim!','Məni məndən yaxşı tanıyırsan ❤️']:score>=Q.length*0.6?['🥰','Əla!','Az qalıb — bu axşam qalanını danışarıq 😉']:['🤭','Hmm…','Deməli, daha çox görüşməliyik! 😄'];
     box.innerHTML=`<div class="result"><div class="e">${r[0]}</div><h3>${score} / ${Q.length}</h3><h3 style="font-size:24px;color:var(--pink)">${r[1]}</h3><p>${r[2]}</p><button class="btn" id="qAgain">🔄 Yenidən oyna</button></div>`;
     $('qAgain').onclick=()=>{qi=0;score=0;renderQ()}; if(score>=Q.length*0.6) burst(innerWidth/2,innerHeight/2,16); return}
   const q=Q[qi];
@@ -708,9 +717,9 @@ let planDone={},extraPlans=[];
 function renderPlans(){const all=D.plans.concat(extraPlans); const list=$('planList'); list.innerHTML='';
   all.forEach((p,i)=>{const b=document.createElement('button'); const d=!!planDone[p.t]; b.className='plan'+(d?' done':''); b.style.setProperty('--c',pCols[i%6]);
     b.innerHTML=`<span class="box">${d?'✓':''}</span><span class="tx">${esc(T(p.t))}</span><span class="em">${esc(p.e||'💫')}</span>`;
-    b.onclick=()=>{planDone[p.t]=!planDone[p.t]; store.set('planDone',planDone); renderPlans(); if(planDone[p.t]){const r=b.getBoundingClientRect();burst(r.left+30,r.top+20,8)}}; list.appendChild(b);});
+    b.onclick=()=>{planDone[p.t]=!planDone[p.t]; store.set('planDone',planDone); renderPlans(); if(planDone[p.t]){notify('p'+p.t,`🗺️ ${D.her} arzunu işarələdi: ${T(p.t)}`,0);const r=b.getBoundingClientRect();burst(r.left+30,r.top+20,8)}}; list.appendChild(b);});
   const done=all.filter(p=>planDone[p.t]).length; $('progTxt').textContent=`${done} / ${all.length} arzu gerçək oldu`; $('pbar').style.width=(all.length?done/all.length*100:0)+'%';}
-$('addPlan').onclick=()=>{const inp=$('planInput'),t=inp.value.trim(); if(!t) return; extraPlans.push({t,e:'💫'}); store.set('extraPlans',extraPlans); inp.value=''; renderPlans()};
+$('addPlan').onclick=()=>{const inp=$('planInput'),t=inp.value.trim(); if(!t) return; extraPlans.push({t,e:'💫'}); notify('np',`✨ ${D.her} yeni arzu əlavə etdi: ${t}`,0); store.set('extraPlans',extraPlans); inp.value=''; renderPlans()};
 $('planInput').addEventListener('keydown',e=>{if(e.key==='Enter') $('addPlan').click()});
 
 /* ---------- render all ---------- */
@@ -751,7 +760,7 @@ function buildEditor(){
   const link=new URL('./?id='+ID,location.href).href;
   $('editBody').innerHTML=`
   <div class="card2"><h3>🔗 Hədiyyə linki</h3><p class="lead" style="margin:0">Hazır olanda bu linki sevgilinə göndər:</p><div class="linkbox">${esc(link)}</div>
-    <div style="margin-top:10px"><a class="btn white" style="text-decoration:none;font-size:16px;padding:10px 16px" href="${esc(link)}" target="_blank" rel="noopener">👀 Necə göründüyünə bax</a></div></div>
+    <div style="margin-top:10px"><a class="btn white" style="text-decoration:none;font-size:16px;padding:10px 16px" href="${esc(link)}&nt=0" target="_blank" rel="noopener">👀 Necə göründüyünə bax</a></div></div>
   <div class="card2"><h3>👫 Adlar və tarix</h3>
     <div class="row2"><div><label>Sənin adın</label><input type="text" id="eHim" maxlength="30" value="${esc(W.him)}"></div><div><label>Sevgilinin adı</label><input type="text" id="eHer" maxlength="30" value="${esc(W.her)}"></div></div>
     <label>Tanış olduğunuz gün və saat</label><input type="datetime-local" id="eMet" value="${esc(W.met)}">
@@ -771,6 +780,11 @@ function buildEditor(){
     <div id="voiceBox"></div>
     <button class="btn white" id="recBtn" style="width:100%;margin-top:10px">🎙️ Səs yaz</button>
     <label class="pick" style="margin-top:10px">📤 Səs faylı seç<input type="file" accept="audio/*" id="voiceFile"></label></div>
+  <div class="card2"><h3>🔔 Bildiriş</h3><p class="lead" style="margin:0 0 6px">${esc(W.her)} bir kuponu istifadə edəndə sənin telefonuna bildiriş gəlsin.</p>
+    <p class="lead" style="margin:0 0 6px;font-size:15px">1) Telefona pulsuz <b>ntfy</b> tətbiqini yüklə. 2) “＋” bas, aşağıdakı adı yaz və Subscribe et. 3) Sonda “Yadda saxla” bas.</p>
+    <label>Bildiriş adı</label><input type="text" id="eNotify" maxlength="40" value="${esc(W.notify||'')}">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="eNotifyAll" style="width:24px;height:24px;accent-color:#e11d48" ${W.notifyAll?'checked':''}> Başqa hərəkətlərə də bildiriş (tətbiqi açanda, “Darıxdım”, arzu, əhval, test, hədiyyə, səs)</label>
+    <div class="row2" style="margin-top:8px"><button class="btn white" id="ntGen" style="font-size:15px">🎲 Ad yarat</button><button class="btn white" id="ntTest" style="font-size:15px">🔔 Test göndər</button></div></div>
   <div class="card2"><h3>🎁 Yeni il mesajı</h3><textarea id="eGift" maxlength="400">${esc(W.giftmsg)}</textarea></div>
   <div class="card2"><h3>🥺 “Darıxdım” mesajları</h3><p class="lead" style="margin:0">Hər sətir ayrı mesajdır.</p><textarea id="eMiss" style="min-height:180px">${esc(W.miss.join('\n'))}</textarea></div>
   <div class="card2"><h3>💌 Məktub</h3><p class="lead" style="margin:0">Hər sətir ayrı abzasdır. Altdan imzanız avtomatik əlavə olunur.</p><textarea id="eLetter" style="min-height:220px">${esc(W.letter)}</textarea></div>`;
@@ -791,6 +805,9 @@ function syncLists(){
 $('editBody').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]'); const id=e.target.id;
   if(rm){syncLists(); const[k,i]=rm.dataset.rm.split(':'); ({q:W.quiz,p:W.plans,c:W.coupons})[k].splice(+i,1); renderLists(); return}
+  if(id==='ntGen'){const a=new Uint8Array(8); crypto.getRandomValues(a); $('eNotify').value='sc-'+[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,12); return}
+  if(id==='ntTest'){const t=$('eNotify').value.trim().replace(/[^A-Za-z0-9_-]/g,''); if(t.length<6){vStatus('❌ Əvvəl ad yarat (ən azı 6 simvol)','err');return}
+    fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:t,title:'Sevgilim Cibimdə 💌',message:'✅ Test: bildiriş işləyir!',tags:['heart']})}).then(r=>vStatus(r.ok?'Test göndərildi. Telefona baxın 🔔':'❌ Göndərilmədi',r.ok?'ok':'err')).catch(()=>vStatus('❌ Göndərilmədi','err')); return}
   if(id==='voiceDel'){W.voice=''; renderVoiceBox(); return}
   if(id==='recBtn'){toggleRec(); return}
   if(id==='addQ'){syncLists(); W.quiz.push({q:'',o:['','','',''],a:0}); renderLists()}
@@ -807,7 +824,7 @@ $('editBody').addEventListener('change',async e=>{
 });
 function collect(){
   syncLists(); const v=id=>$(id).value, d=clone(W);
-  d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
+  d.notifyAll=$('eNotifyAll').checked; d.notify=v('eNotify').trim().replace(/[^A-Za-z0-9_-]/g,''); if(d.notify&&d.notify.length<6) throw new Error('Bildiriş adı ən azı 6 simvol olmalıdır'); d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
   d.pin=v('ePin').replace(/\D/g,''); if(d.pin.length!==4) throw new Error('Şifrə düz 4 rəqəm olmalıdır');
   d.hint=v('eHint').trim()||W.hint; d.giftmsg=v('eGift').trim(); d.letter=v('eLetter').trim();
   d.miss=v('eMiss').split('\n').map(x=>x.trim()).filter(Boolean);
@@ -833,7 +850,7 @@ let curAudio=null;
 const setV=t=>document.querySelectorAll('.vplay').forEach(b=>b.textContent=t);
 function playVoice(){const u=safeUrl(D.voice); if(!u) return false;
   if(curAudio&&!curAudio.paused){curAudio.pause();curAudio=null;setV('🔊 Səs mesajını dinlə');return true}
-  curAudio=new Audio(u); curAudio.onended=()=>setV('🔊 Səs mesajını dinlə');
+  notify('voice',`🔊 ${D.her} səs mesajını dinləyir`,60000); curAudio=new Audio(u); curAudio.onended=()=>setV('🔊 Səs mesajını dinlə');
   curAudio.play().then(()=>setV('⏸ Dayandır')).catch(()=>toast('Səs açılmadı 😕')); return true;}
 document.querySelectorAll('.vplay').forEach(b=>b.onclick=playVoice);
 function renderVoiceBox(){const u=safeUrl(W.voice); $('voiceBox').innerHTML=u?`<audio controls src="${esc(u)}"></audio><button class="rm" id="voiceDel">🗑 Səsi sil</button>`:'<div class="lead" style="margin:0">Hələ səs yoxdur.</div>'}
@@ -887,7 +904,7 @@ $('mic').onclick=()=>{ if(!SR) return; if(listening&&recog){recog.stop();return}
   renderAll();
   if(EDIT){show('editLogin'); return}
   setupPWA();
-  if(store.get('unlockedPin','')===D.pin) unlocked=true;
+  if(store.get('unlockedPin','')===D.pin){unlocked=true; notify('open',`💞 ${D.her} tətbiqi açdı`,600000)}
   show(unlocked?(location.hash.slice(1)||'home'):'lock');
 })();
 </script>
