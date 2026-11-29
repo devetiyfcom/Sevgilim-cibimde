@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sevgilim Cibimdə ❤️</title>
+<meta name="description" content="Sevgilinə cibində daşıyacağı sevgi tətbiqi — Devetify">
+<meta name="theme-color" content="#e11d48">
+<meta property="og:title" content="Sevgilim Cibimdə ❤️">
+<meta property="og:description" content="Sevgilinə cibində daşıyacağı sevgi tətbiqi">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sevgilim Cibimdə">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b2140; --ink2:#5b5170; --bg:#fff4f8;
+  --pink:#ff4f86; --pink2:#ff8fb1;
+  --orange:#ff8a00; --orange2:#ffb347;
+  --purple:#7457ff; --purple2:#a48bff;
+  --teal:#00a99d; --teal2:#3fd9c9;
+  --blue:#2f7bff; --blue2:#6fb0ff;
+  --green:#18b45b; --green2:#6ee29b;
+  --yellow:#ffc928;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  font-size:17px;line-height:1.45;overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 10% 0%, #ffd6e6 0, transparent 40%),
+    radial-gradient(circle at 100% 30%, #e3dcff 0, transparent 40%),
+    radial-gradient(circle at 0% 100%, #d4fbf4 0, transparent 40%);
+  background-attachment:fixed;
+}
+h1,h2,h3{font-family:'Baloo 2','Nunito',system-ui,sans-serif;line-height:1.1}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative}
+
+/* ---------- screens ---------- */
+.screen{display:none;padding:18px 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh;animation:in .35s ease}
+.screen.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.back{
+  display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);
+  border-radius:16px;padding:8px 14px;font-weight:800;font-size:16px;
+  box-shadow:0 4px 0 var(--ink);transition:transform .1s, box-shadow .1s;
+}
+.back:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.topbar h2{font-size:26px}
+
+/* ---------- 3D clickable buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 22px;border-radius:18px;font-weight:800;font-size:18px;color:#fff;
+  background:var(--pink);box-shadow:0 6px 0 #c42a5e, 0 10px 20px rgba(255,79,134,.35);
+  transition:transform .1s, box-shadow .1s;
+}
+.btn:active{transform:translateY(6px);box-shadow:0 0 0 #c42a5e}
+.btn.purple{background:var(--purple);box-shadow:0 6px 0 #4b33c9,0 10px 20px rgba(116,87,255,.35)}
+.btn.purple:active{box-shadow:0 0 0 #4b33c9}
+.btn.white{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.btn.white:active{box-shadow:0 0 0 var(--ink)}
+.tap-hint{display:inline-block;animation:tap 1.2s infinite}
+@keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ---------- lock ---------- */
+#lock{display:none;flex-direction:column;align-items:center;text-align:center;padding-top:36px}
+#lock.active{display:flex}
+.avatar{
+  width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font-size:66px;
+  background:linear-gradient(135deg,var(--pink),var(--purple));border:6px solid #fff;
+  box-shadow:0 12px 30px rgba(116,87,255,.35);animation:float 3s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-8px)}}
+.app-title{font-size:44px;margin-top:16px;
+  background:linear-gradient(90deg,var(--pink),var(--orange),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--ink2);font-weight:700;margin-top:4px}
+.dots{display:flex;gap:14px;margin:26px 0 8px}
+.dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#fff;transition:.2s}
+.dot.on{background:var(--pink);border-color:var(--pink);transform:scale(1.15)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pin-msg{min-height:24px;font-weight:800;color:var(--pink)}
+.hint{
+  background:#fff;border:3px dashed var(--orange);border-radius:16px;padding:10px 14px;
+  font-weight:700;color:var(--ink);margin:6px 0 18px;font-size:15px
+}
+.hint b{color:var(--orange)}
+.keypad{display:grid;grid-template-columns:repeat(3,82px);gap:14px}
+.key{
+  height:74px;border-radius:22px;background:#fff;border:3px solid var(--ink);
+  font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:32px;font-weight:800;box-shadow:0 6px 0 var(--ink);
+  transition:transform .08s, box-shadow .08s;
+}
+.key:active{transform:translateY(6px);box-shadow:0 0 0 var(--ink);background:#ffe3ee}
+.key.del{font-size:24px;background:#ffe9d1}
+.key.empty{visibility:hidden}
+
+/* ---------- home ---------- */
+.hello{
+  border-radius:var(--r);padding:20px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 14px 30px rgba(116,87,255,.3)
+}
+.hello h1{font-size:28px}
+.hello p{font-weight:700;opacity:.95;margin-top:4px}
+.hello .big{position:absolute;right:-8px;bottom:-16px;font-size:92px;opacity:.25}
+.section-label{font-weight:800;color:var(--ink2);margin:22px 4px 10px;font-size:15px;letter-spacing:.3px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{
+  position:relative;border-radius:var(--r);padding:16px 14px 14px;text-align:left;color:#fff;min-height:132px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .1s, box-shadow .1s;
+}
+.tile:active{transform:translateY(6px)}
+.tile .ic{font-size:40px;line-height:1}
+.tile .t{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;font-size:21px;line-height:1.05;margin-top:8px}
+.tile .d{font-size:13.5px;font-weight:700;opacity:.95}
+.tile .go{
+  position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
+  background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:18px
+}
+.t-pink{background:linear-gradient(135deg,var(--pink),var(--pink2));box-shadow:0 7px 0 #c42a5e}
+.t-orange{background:linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 7px 0 #c26600}
+.t-purple{background:linear-gradient(135deg,var(--purple),var(--purple2));box-shadow:0 7px 0 #4b33c9}
+.t-teal{background:linear-gradient(135deg,var(--teal),var(--teal2));box-shadow:0 7px 0 #00786f}
+.t-blue{background:linear-gradient(135deg,var(--blue),var(--blue2));box-shadow:0 7px 0 #1a52b8}
+.t-green{background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 7px 0 #0f7d3e}
+.tile:active.t-pink,.tile:active.t-orange,.tile:active.t-purple,.tile:active.t-teal,.tile:active.t-blue,.tile:active.t-green{box-shadow:0 0 0 transparent}
+.tile.wide{grid-column:span 2;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding-right:56px}
+.tile.wide .go{top:50%;transform:translateY(-50%)}
+.tile.wide .t{margin-top:0}
+
+.install{
+  margin-top:18px;width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  background:#fff;border:3px solid var(--ink);border-radius:var(--r);padding:14px;box-shadow:0 6px 0 var(--ink)
+}
+.install:active{transform:translateY(6px);box-shadow:0 0 0 var(--ink)}
+.install .ic{font-size:34px}
+.install b{display:block;font-size:17px}
+.install span{font-size:14px;color:var(--ink2);font-weight:700}
+
+/* ---------- miss ---------- */
+.center{text-align:center}
+.heart-btn{
+  width:210px;height:210px;margin:26px auto 10px;display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff9ab9,var(--pink) 60%);color:#fff;
+  box-shadow:0 10px 0 #c42a5e, 0 0 0 14px rgba(255,79,134,.15), 0 20px 40px rgba(255,79,134,.4);
+  font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.1;animation:beat 1.4s infinite;
+}
+.heart-btn span{font-size:64px;display:block}
+.heart-btn:active{transform:translateY(8px) scale(.97);box-shadow:0 2px 0 #c42a5e}
+@keyframes beat{0%,100%{scale:1}15%{scale:1.06}30%{scale:1}45%{scale:1.04}}
+.bubble{
+  background:#fff;border-radius:24px;padding:22px 20px;margin-top:22px;font-size:20px;font-weight:800;
+  border:3px solid var(--pink);position:relative;min-height:110px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(255,79,134,.18)
+}
+.bubble.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+.sign{font-weight:800;color:var(--pink);margin-top:10px}
+.fly{position:fixed;pointer-events:none;font-size:30px;z-index:50;animation:fly 1.8s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),-70vh) rotate(var(--rot));opacity:0}}
+
+/* ---------- coupons ---------- */
+.lead{color:var(--ink2);font-weight:700;margin-bottom:14px}
+.coupons{display:grid;gap:14px}
+.coupon{
+  display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px;position:relative;
+  border:3px solid var(--c);box-shadow:0 6px 0 var(--c);text-align:left;width:100%;transition:transform .1s, box-shadow .1s;
+}
+.coupon:active{transform:translateY(6px);box-shadow:0 0 0 var(--c)}
+.coupon .ic{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:32px;background:var(--c)}
+.coupon b{font-size:18px;display:block}
+.coupon small{font-weight:700;color:var(--ink2);font-size:14px}
+.coupon .use{margin-left:auto;flex:none;background:var(--c);color:#fff;font-weight:800;border-radius:12px;padding:8px 10px;font-size:14px}
+.coupon.used{opacity:.55;filter:grayscale(.6);box-shadow:none;transform:none}
+.coupon.used .use{background:#999}
+.stamp{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(-14deg);border:3px solid #e0245e;color:#e0245e;
+  font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;padding:2px 10px;border-radius:10px;font-size:16px;background:#fff;display:none
+}
+.coupon.used .stamp{display:block}
+.coupon.used .use{visibility:hidden}
+.reset{margin-top:18px;width:100%}
+
+/* ---------- counter ---------- */
+.count-card{background:#fff;border-radius:var(--r);padding:18px;border:3px solid var(--purple);box-shadow:0 8px 0 var(--purple);margin-bottom:22px}
+.count-card h3{font-size:22px;margin-bottom:12px;color:var(--purple)}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cbox{border-radius:16px;padding:12px 6px;text-align:center;color:#fff}
+.cbox b{display:block;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:30px;line-height:1}
+.cbox span{font-size:13px;font-weight:800}
+.c1{background:var(--pink)}.c2{background:var(--orange)}.c3{background:var(--purple)}
+.c4{background:var(--teal)}.c5{background:var(--blue)}.c6{background:var(--green)}
+.facts{display:grid;gap:10px}
+.fact{background:#fff;border-radius:16px;padding:12px 14px;font-weight:700;border-left:8px solid var(--c)}
+.fact b{color:var(--c)}
+
+/* ---------- album ---------- */
+.album{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{perspective:900px;height:200px;background:none;padding:0}
+.card-in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.front{color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.front .em{font-size:60px}
+.front b{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:18px;line-height:1.1;margin-top:6px}
+.front small{font-weight:800;opacity:.95;font-size:13px}
+.front .flipme{position:absolute;bottom:10px;background:#fff;color:var(--ink);border-radius:20px;padding:3px 10px;font-weight:800;font-size:12.5px}
+.back-face{background:#fff;border:3px solid var(--ink);transform:rotateY(180deg);font-weight:700;font-size:14.5px;line-height:1.35}
+.note{margin-top:16px;font-size:14px;color:var(--ink2);font-weight:700;text-align:center}
+
+/* ---------- mood ---------- */
+.moods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mood{
+  background:#fff;border:3px solid var(--c);border-radius:20px;padding:14px 8px;font-weight:800;font-size:17px;
+  box-shadow:0 6px 0 var(--c);transition:transform .1s, box-shadow .1s;
+}
+.mood .e{font-size:40px;display:block}
+.mood:active{transform:translateY(6px);box-shadow:0 0 0 var(--c)}
+.mood.sel{background:var(--c);color:#fff}
+.answer{
+  display:none;margin-top:18px;border-radius:22px;padding:20px;color:#fff;font-weight:800;font-size:19px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));box-shadow:0 10px 24px rgba(47,123,255,.3)
+}
+.answer.show{display:block;animation:pop .4s}
+.answer small{display:block;margin-top:8px;font-size:15px;opacity:.95}
+
+/* ---------- quiz ---------- */
+.qbar{height:14px;background:#fff;border:3px solid var(--ink);border-radius:20px;overflow:hidden;margin-bottom:16px}
+.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:width .4s}
+.qcard{background:#fff;border-radius:var(--r);padding:18px;border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.qnum{font-weight:800;color:var(--orange)}
+.qtext{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:24px;margin:6px 0 14px}
+.opt{
+  display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:12px;border-radius:16px;font-weight:800;font-size:17px;
+  background:#f4f0ff;border:3px solid var(--purple);box-shadow:0 5px 0 var(--purple);transition:transform .1s, box-shadow .1s;
+}
+.opt:active{transform:translateY(5px);box-shadow:0 0 0 var(--purple)}
+.opt.ok{background:var(--green);border-color:#0f7d3e;color:#fff;box-shadow:0 5px 0 #0f7d3e}
+.opt.no{background:#ff5c5c;border-color:#c42a2a;color:#fff;box-shadow:0 5px 0 #c42a2a}
+.opt[disabled]{cursor:default}
+.result{text-align:center;padding:10px 0}
+.result .e{font-size:80px}
+.result h3{font-size:30px;margin:6px 0}
+.result p{font-weight:700;color:var(--ink2);margin-bottom:18px}
+
+/* ---------- letter ---------- */
+.letter{
+  background:#fffdf6;border-radius:20px;padding:22px 20px;border:3px solid var(--orange);
+  box-shadow:0 8px 0 var(--orange);font-size:18px;font-weight:700;line-height:1.6;
+  background-image:repeating-linear-gradient(transparent 0 30px,#ffe3c2 30px 32px)
+}
+.letter p+p{margin-top:12px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(43,33,64,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.show{display:flex}
+.mbox{background:#fff;border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;animation:pop .3s}
+.mbox .e{font-size:56px}
+.mbox h3{font-size:24px;margin:6px 0}
+.mbox p{font-weight:700;color:var(--ink2);margin-bottom:16px}
+.mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- footer ---------- */
+.foot{text-align:center;margin:30px 0 6px}
+.ig{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:18px;
+  background:#fff;border:3px solid var(--ink);border-radius:40px;padding:8px 18px 8px 8px;box-shadow:0 5px 0 var(--ink)
+}
+.ig:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.ig svg{width:38px;height:38px}
+.foot small{display:block;margin-top:10px;color:var(--ink2);font-weight:700;font-size:13px}
+
+/* ---------- sevgilim: romantic + new year ---------- */
+:root{--pink:#e11d48;--pink2:#fb7185;--purple:#7c3aed;--purple2:#a78bfa;--gold:#f5b700}
+body{background:#fff1f4;background-image:
+  radial-gradient(circle at 10% 0%,#ffd1dc 0,transparent 40%),
+  radial-gradient(circle at 100% 30%,#ead9ff 0,transparent 40%),
+  radial-gradient(circle at 0% 100%,#ffe9c7 0,transparent 40%)}
+.avatar{background:linear-gradient(135deg,#e11d48,#7c3aed)}
+.hello{background:linear-gradient(135deg,#e11d48,#7c3aed 70%,#f5b700)}
+.t-red{background:linear-gradient(135deg,#be123c,#fb7185);box-shadow:0 7px 0 #881337}
+.t-gold{background:linear-gradient(135deg,#d97706,#fbbf24);box-shadow:0 7px 0 #92400e}
+.tile:active.t-red,.tile:active.t-gold{box-shadow:0 0 0 transparent}
+.snow{position:fixed;top:-20px;color:#fff;pointer-events:none;z-index:1;text-shadow:0 0 4px rgba(124,58,237,.5);animation:snow linear forwards}
+@keyframes snow{to{transform:translate(var(--dx),105vh) rotate(360deg)}}
+.ny{
+  margin-top:14px;width:100%;border-radius:var(--r);padding:16px;color:#fff;text-align:left;display:flex;gap:14px;align-items:center;
+  background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 7px 0 #115e59;position:relative;overflow:hidden;padding-right:60px
+}
+.ny:active{transform:translateY(6px);box-shadow:0 0 0 #115e59}
+.ny .ic{font-size:44px}.ny b{font-family:'Baloo 2','Nunito',sans-serif;font-size:22px;display:block;line-height:1.1}
+.ny span{font-weight:700;font-size:14px}
+/* photo placeholders */
+.ph{width:100%;flex:1;border:3px dashed rgba(255,255,255,.85);border-radius:14px;display:grid;place-items:center;margin-bottom:6px;background:rgba(255,255,255,.15)}
+.ph i{font-style:normal;font-size:34px}.ph small{display:block;font-size:12px;font-weight:800}
+.front{justify-content:flex-start;padding-bottom:36px}
+/* plans */
+.prog{background:#fff;border:3px solid var(--purple);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-weight:800}
+.pbar{height:14px;border-radius:10px;background:#f1eaff;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .4s}
+.plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--c);box-shadow:0 5px 0 var(--c);
+  border-radius:18px;padding:12px 14px;margin-bottom:12px;font-weight:800;font-size:17px;transition:transform .1s,box-shadow .1s}
+.plan:active{transform:translateY(5px);box-shadow:0 0 0 var(--c)}
+.plan .box{width:32px;height:32px;flex:none;border-radius:10px;border:3px solid var(--c);display:grid;place-items:center;font-size:18px;color:#fff}
+.plan.done .box{background:var(--c)}
+.plan.done .tx{text-decoration:line-through;opacity:.6}
+.plan .em{margin-left:auto;font-size:26px}
+.addrow{display:flex;gap:10px;margin-top:6px}
+.addrow input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;padding:12px 14px;border-radius:16px;border:3px solid var(--ink);background:#fff}
+.addrow .btn{padding:12px 16px}
+/* gift */
+.giftbox{font-size:120px;text-align:center;margin:20px 0 6px;animation:float 2.5s ease-in-out infinite;background:none;width:100%}
+.giftbox.open{animation:none;font-size:0}
+.gift-msg{display:none;text-align:center}
+.gift-msg.show{display:block;animation:pop .5s}
+
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.ph.has{border:0;background-size:cover;background-position:center}.ph.has>div{display:none}
+.ed .card2{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px;margin-bottom:16px;box-shadow:0 6px 0 var(--ink)}
+.ed h3{font-size:22px;margin-bottom:6px}
+.ed label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px;color:var(--ink2)}
+.ed input[type=text],.ed input[type=datetime-local],.ed input[type=tel],.ed input[type=password],.ed textarea{width:100%;font:inherit;font-size:16px;font-weight:700;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+.ed textarea{min-height:100px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{border:3px dashed var(--purple);border-radius:16px;padding:10px;margin-bottom:12px;background:#faf7ff}
+.slot .pv{width:100%;aspect-ratio:4/3;border-radius:12px;background:#e9e4f7 center/cover no-repeat;display:grid;place-items:center;font-weight:800;color:var(--ink2);margin-bottom:8px}
+.qe,.pe,.ce{border:3px solid var(--purple);border-radius:16px;padding:10px;margin-bottom:12px;background:#fff}
+.opt-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.opt-row input[type=radio]{width:26px;height:26px;flex:none;accent-color:#18b45b}
+.rm{background:#ffe3e3;border:3px solid #c42a2a;color:#c42a2a;font-weight:800;border-radius:12px;padding:6px 12px;margin-top:8px;font-size:15px}
+.savebar{position:sticky;bottom:0;padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,241,244,0),#fff1f4 35%)}
+.status{font-weight:800;margin-top:8px;min-height:22px;text-align:center}
+.status.err{color:#c42a2a}.status.ok{color:#0f7d3e}
+.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;background:var(--purple);color:#fff;font-weight:800;box-shadow:0 5px 0 #4b33c9;cursor:pointer}
+.pick:active{transform:translateY(5px);box-shadow:none}
+.pick input{display:none}
+.linkbox{word-break:break-all;font-size:14px;font-weight:700;background:#f4f0ff;border-radius:12px;padding:8px 10px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="loading" class="screen active"><div class="center" style="padding-top:38vh"><div style="font-size:64px;animation:beat 1.2s infinite">❤️</div><p class="lead">Yüklənir…</p></div></section>
+<section id="err" class="screen"><div class="center" style="padding-top:30vh"><div style="font-size:64px">🔍</div><h2>Hədiyyə tapılmadı</h2><p class="lead">Linki yenidən yoxla və ya internet bağlantısını nəzərdən keçir.</p></div></section>
+
+<!-- LOCK -->
+<section id="lock" class="screen">
+  <div class="avatar" id="avatar">💑</div>
+  <h1 class="app-title">Sevgilim Cibimdə</h1>
+  <p class="sub" id="lockSub">Yalnız sənin üçün ❤️</p>
+  <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+  <div class="pin-msg" id="pinMsg"></div>
+  <div class="hint" id="hint"></div>
+  <div class="keypad" id="keypad"></div>
+</section>
+
+<!-- HOME -->
+<section id="home" class="screen">
+  <div class="hello"><h1 id="hHello"></h1><p id="hSub"></p><div class="big">💞</div></div>
+  <button class="ny" data-go="gift"><span class="ic">🎁</span><div><b>Yeni il hədiyyən</b><span>Bas və aç — sənin üçün sürpriz var!</span></div><span class="go" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#2b2140;display:grid;place-items:center;font-weight:900">›</span></button>
+  <div class="section-label">👇 Bir bölmə seç</div>
+  <div class="grid">
+    <button class="tile t-red" data-go="miss"><span class="go">›</span><span class="ic">🥺</span><div><div class="t">Darıxdım</div><div class="d" id="tMiss"></div></div></button>
+    <button class="tile t-orange" data-go="coupons"><span class="go">›</span><span class="ic">🎟️</span><div><div class="t">Kuponlar</div><div class="d">Sevgi kuponların</div></div></button>
+    <button class="tile t-purple" data-go="counter"><span class="go">›</span><span class="ic">⏳</span><div><div class="t">Sayğac</div><div class="d">Birlikdə keçən zaman</div></div></button>
+    <button class="tile t-teal" data-go="album"><span class="go">›</span><span class="ic">📸</span><div><div class="t">Albom</div><div class="d">Bizim xatirələr</div></div></button>
+    <button class="tile t-blue" data-go="mood"><span class="go">›</span><span class="ic">🌈</span><div><div class="t">Əhvalım</div><div class="d">Necəsən bu gün?</div></div></button>
+    <button class="tile t-green" data-go="quiz"><span class="go">›</span><span class="ic">🧠</span><div><div class="t">Test</div><div class="d">Məni tanıyırsanmı?</div></div></button>
+    <button class="tile t-gold" data-go="plans"><span class="go">›</span><span class="ic">🗺️</span><div><div class="t">Planlarımız</div><div class="d">Birlikdə edəcəklərimiz</div></div></button>
+    <button class="tile t-pink" data-go="letter"><span class="go">›</span><span class="ic">💌</span><div><div class="t">Məktub</div><div class="d">Sənə yazdığım sözlər</div></div></button>
+  </div>
+  <button class="install" id="installBtn"><span class="ic">📲</span><div><b>Telefona tətbiq kimi yüklə</b><span>Bas — ana ekranında ikonası olsun</span></div></button>
+  <div class="foot" data-ig></div>
+</section>
+
+<section id="gift" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Yeni il 🎄</h2></div>
+  <div class="center">
+    <p class="lead">Hədiyyə qutusuna bas 👇</p>
+    <button class="giftbox" id="giftBox">🎁</button>
+    <div class="gift-msg" id="giftMsg">
+      <div style="font-size:80px">🎄✨</div>
+      <div class="bubble" style="border-color:var(--gold)" id="giftText"></div>
+      <div class="sign" id="giftSign"></div>
+      <div class="count-card" style="margin-top:20px;border-color:var(--gold);box-shadow:0 8px 0 var(--gold)">
+        <h3 style="color:#b45309">🥂 Yeni ilə qalıb</h3>
+        <div class="cgrid"><div class="cbox c1"><b id="nD">0</b><span>gün</span></div><div class="cbox c3"><b id="nH">0</b><span>saat</span></div><div class="cbox c2"><b id="nM">0</b><span>dəqiqə</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="miss" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Darıxdım 🥺</h2></div>
+  <div class="center">
+    <p class="lead" id="missLead"></p>
+    <button class="heart-btn" id="heartBtn"><div><span>❤️</span>Bas mənə!</div></button>
+    <div class="bubble" id="missMsg">Ürəyə bas... 💌</div>
+    <div class="sign" id="missSign"></div>
+  </div>
+</section>
+
+<section id="coupons" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Kuponlar 🎟️</h2></div>
+  <p class="lead" id="couponLead"></p>
+  <div class="coupons" id="couponList"></div>
+  <button class="btn white reset" id="resetCoupons">🔄 Kuponları yenilə</button>
+</section>
+
+<section id="counter" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Sayğac ⏳</h2></div>
+  <div class="count-card"><h3>❤️ Tanış olduğumuz gündən</h3>
+    <div class="cgrid">
+      <div class="cbox c1"><b id="cY">0</b><span>il</span></div><div class="cbox c2"><b id="cM">0</b><span>ay</span></div><div class="cbox c3"><b id="cD">0</b><span>gün</span></div>
+      <div class="cbox c4"><b id="cH">0</b><span>saat</span></div><div class="cbox c5"><b id="cMi">0</b><span>dəqiqə</span></div><div class="cbox c6"><b id="cS">0</b><span>saniyə</span></div>
+    </div></div>
+  <div class="count-card" style="border-color:var(--orange);box-shadow:0 8px 0 var(--orange)"><h3 style="color:var(--orange)">💍 İldönümümüzə qalıb</h3>
+    <div class="cgrid"><div class="cbox c2"><b id="bD">0</b><span>gün</span></div><div class="cbox c1"><b id="bH">0</b><span>saat</span></div><div class="cbox c3"><b id="bM">0</b><span>dəqiqə</span></div></div></div>
+  <div class="facts">
+    <div class="fact" style="--c:var(--pink)">Birlikdə <b id="fDays">0</b> gün keçirmişik 🌹</div>
+    <div class="fact" style="--c:var(--purple)">Sənə <b id="fLove">0</b> dəfədən çox “səni sevirəm” demişəm 💬</div>
+    <div class="fact" style="--c:var(--teal)">Bu, bizim birlikdə <b id="fNY">0</b>-cü Yeni ilimizdir 🎄</div>
+  </div>
+</section>
+
+<section id="album" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Albom 📸</h2></div>
+  <p class="lead">Kartlara bas — arxasında bir xatirə var 👇</p>
+  <div class="album" id="albumGrid"></div>
+</section>
+
+<section id="mood" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Əhvalım 🌈</h2></div>
+  <p class="lead">Bu gün özünü necə hiss edirsən? Seç 👇</p>
+  <div class="moods" id="moodGrid"></div><div class="answer" id="moodAnswer"></div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Məni tanıyırsanmı? 🧠</h2></div>
+  <div class="qbar"><i id="qbar"></i></div><div class="qcard" id="qcard"></div>
+</section>
+
+<section id="plans" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Planlarımız 🗺️</h2></div>
+  <div class="prog"><span id="progTxt"></span><div class="pbar"><i id="pbar"></i></div></div>
+  <p class="lead">Etdiyimizə bas — işarələnsin ✅</p>
+  <div id="planList"></div>
+  <div class="addrow"><input id="planInput" placeholder="Yeni arzu yaz..." maxlength="60"><button class="btn" id="addPlan">＋</button></div>
+</section>
+
+<section id="letter" class="screen">
+  <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Məktub 💌</h2></div>
+  <div class="letter" id="letterBox"></div>
+</section>
+
+<!-- EDITOR -->
+<section id="editLogin" class="screen ed">
+  <div class="center" style="padding-top:18vh">
+    <div style="font-size:64px">✏️</div><h2>Hədiyyəni redaktə et</h2>
+    <p class="lead">Sənə verilən gizli redaktə kodunu yaz</p>
+    <div class="card2"><input type="password" id="codeInput" placeholder="Redaktə kodu" autocomplete="off"></div>
+    <button class="btn" id="codeBtn">Daxil ol</button>
+    <div class="status" id="codeStatus"></div>
+  </div>
+  <div class="foot" data-ig></div>
+</section>
+<section id="edit" class="screen ed">
+  <div class="hello" style="margin-bottom:16px"><h1>✏️ Redaktə paneli</h1><p>Hər şeyi öz sevgilin üçün dəyiş. Sonda “Yadda saxla” bas.</p></div>
+  <div id="editBody"></div>
+  <div class="savebar"><button class="btn" id="saveBtn" style="width:100%">💾 Yadda saxla</button><div class="status" id="saveStatus"></div></div>
+  <div class="foot" data-ig></div>
+</section>
+
+</div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const SB_URL='https://vtabndlifytubuouznmy.supabase.co';
+const SB_KEY='sb_publishable_CSgMC7ubBKxM4otQmoFrUg_eiN8wqQR';
+const qs=new URLSearchParams(location.search);
+const EDIT=qs.get('edit')==='1';
+const rawStore=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+const ID=((qs.get('id')||rawStore('sc_lastId')||'leyla-kamran')+'').toLowerCase().replace(/[^a-z0-9_-]/g,'')||'leyla-kamran';
+rawStore('sc_lastId',ID);
+const store={get(k,d){try{const v=localStorage.getItem('sc_'+ID+'_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sc_'+ID+'_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const safeUrl=u=>(typeof u==='string'&&u.startsWith(SB_URL+'/storage/'))?u:'';
+
+/* ---------- Supabase ---------- */
+const hdr=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY});
+async function rpc(fn,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+function resizeImg(file,max=1000){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.82)};
+  img.onerror=()=>rej(new Error('Şəkil oxunmadı'));img.src=u})}
+async function uploadImg(blob,path){
+  const r=await fetch(`${SB_URL}/storage/v1/object/gift-photos/${path}`,{method:'POST',headers:{...hdr(),'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=31536000'},body:blob});
+  if(!r.ok) throw new Error(await r.text());
+  return `${SB_URL}/storage/v1/object/public/gift-photos/${path}`;
+}
+
+/* ---------- default content (hazır suallar və arzular) ---------- */
+function defaults(){return{
+ her:'Leyla',him:'Kamran',met:'2022-12-12T19:00',pin:'1212',hint:'Şifrə: tanış olduğumuz gün və ay (4 rəqəm)',
+ photos:['','','','','',''],
+ giftmsg:'Yeni ilin mübarək, ürəyim! 2027-də də hər səhərim səninlə başlasın. Bu il bütün arzuların gerçək olsun — ən böyük arzum isə sənsən. ❤️',
+ album:[
+  {t:'İlk görüşümüz',d:'12.12.2022',s:'O axşam qar yağırdı. Sən gülümsədin və mən başa düşdüm ki, bu, adi görüş deyil.'},
+  {t:'İlk Yeni ilimiz',d:'2023',s:'Saat 12-ni vuranda arzumu tutdum. Arzum sən idin — və yanımda idin.'},
+  {t:'İlk səyahətimiz',d:'2023',s:'Yolda mahnı oxuyurduq, sən hər sözünü səhv deyirdin 😄 Ən gözəl konsert idi.'},
+  {t:'Bizim kafe',d:'Hər zaman',s:'Eyni masa, eyni çay, eyni söhbət — amma hər dəfə yeni xoşbəxtlik.'},
+  {t:'Ad günün',d:'2024',s:'Sürprizi gizlətməyə çalışdım, sən isə hər şeyi əvvəlcədən bildin. Yenə də sevindin ❤️'},
+  {t:'Ən gözəl gülüşün',d:'Həmişə',s:'Bu şəkli ona görə seçdim ki, dünyanın ən gözəl mənzərəsi budur.'}],
+ quiz:[
+  {q:'Harada tanış olmuşuq?',o:['Universitetdə','Dostun ad günündə','Kafedə','İşdə'],a:1},
+  {q:'İlk görüşümüzdə nə içdik?',o:['Çay','Kofe','İsti şokolad','Limonad'],a:2},
+  {q:'Mənim ən sevdiyim yemək?',o:['Plov','Pizza','Kabab','Sushi'],a:2},
+  {q:'Səndə ən çox nəyi sevirəm?',o:['Gözlərini','Gülüşünü','Səsini','Hamısını ❤️'],a:3},
+  {q:'Birlikdə getmək istədiyimiz şəhər?',o:['Paris','İstanbul','Roma','Praqa'],a:0}],
+ plans:[{t:'Parisdə Eyfel qülləsinin önündə şəkil',e:'🗼'},{t:'Şahdağda birlikdə xizək sürmək',e:'⛷️'},{t:'Dənizdə gün batımını izləmək',e:'🌅'},{t:'Birlikdə yemək bişirmə kursu',e:'👩‍🍳'},{t:'Ulduzlara baxmaq üçün şəhərdən çıxmaq',e:'🌌'},{t:'Birlikdə ev heyvanı saxlamaq',e:'🐶'}],
+ coupons:[
+  {e:'🕯️',t:'Romantik şam yeməyi',d:'Restoranı sən seçirsən'},{e:'☕',t:'Yataqda səhər qəhvəsi',d:'Üstəlik sevdiyin şirniyyat'},
+  {e:'🎬',t:'Kino gecəsi',d:'Film seçimi tam sənlikdir'},{e:'💆‍♀️',t:'Masaj seansı',d:'30 dəqiqə, sözsüz'},
+  {e:'🛍️',t:'Alış-veriş günü',d:'Mən çantaları daşıyıram 😄'},{e:'🌹',t:'Gül buketi',d:'Səbəbsiz, sadəcə sənə görə'},
+  {e:'🙊',t:'Mübahisədə haqlısan',d:'1 dəfəlik, istifadə et!'},{e:'⛸️',t:'Qış gəzintisi',d:'Buz meydançası və isti şokolad'}],
+ miss:['Mən də səndən darıxıram, gözəlim! 🤗','Gözlərini yum — indi səni bərk-bərk qucaqlayıram 💞','Bu gün də səni dünən sevdiyimdən çox sevirəm ❤️','Axşam görüşək? Sevdiyin kafe bizi gözləyir ☕','Sənin gülüşün mənim ən sevdiyim mahnıdır 🎶','Harada olsam, fikrim səndədir 💭','Bir dəfə gülümsə — mən hiss edəcəyəm 😊','Sən mənim ən gözəl təsadüfümsən ✨','Qış soyuqdur, amma sənin sevgin isidir 🧣','Telefona bax — indi sənə zəng edəcəyəm 📞','Səninlə hər gün bayramdır 🎄','Bilirsən nə? Səni çox sevirəm. Sadəcə bil. ❤️'],
+ letter:'Əziz {her},\n12 dekabr 2022 — o gündən həyatım ikiyə bölündü: səndən əvvəl və səninlə. O soyuq qış günü ürəyimi ilk dəfə isidən sən oldun.\nGülüşün, səsin, “necəsən?” sualın — hamısı mənim üçün dünyanın ən dəyərli şeyləridir. Bu tətbiqi sənə ona görə hazırladım ki, mən yanında olmayanda da cibində olum. 😊\nYeni ildə də, sonrakı bütün illərdə də əlini buraxmayacağam.'
+}}
+let D=defaults();
+const T=s=>String(s==null?'':s).replace(/\{him\}/g,D.him).replace(/\{her\}/g,D.her);
+
+/* ---------- navigation ---------- */
+const screens=[...document.querySelectorAll('.screen')];
+let unlocked=false;
+function show(id){
+  if(EDIT){ if(id!=='edit'&&id!=='editLogin') id='editLogin'; }
+  else if(!unlocked&&id!=='lock'&&id!=='loading'&&id!=='err') id='lock';
+  if(!$(id)) id='home';
+  screens.forEach(s=>s.classList.toggle('active',s.id===id)); scrollTo(0,0);
+}
+function go(id){ if(location.hash!=='#'+id) location.hash=id; else show(id); }
+addEventListener('hashchange',()=>{ if(!EDIT) show(location.hash.slice(1)||'home'); });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(b.dataset.go);});
+const IG=`<a class="ig" href="https://www.instagram.com/devetify?vrfl=MTlnbnp5NzNzdHkweA==" target="_blank" rel="noopener"><svg viewBox="0 0 48 48"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#igg)"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="6.3" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="31.5" cy="16.5" r="2" fill="#fff"/></svg>Devetify</a><small>Sevdiyin insan üçün də belə tətbiq hazırlayaq 💌</small>`;
+document.querySelectorAll('[data-ig]').forEach(f=>f.innerHTML=IG);
+
+/* ---------- snow + hearts ---------- */
+setInterval(()=>{ if(document.hidden) return;
+  const s=document.createElement('span'); s.className='snow'; s.textContent=Math.random()<.2?'❤':'❄';
+  s.style.left=Math.random()*100+'vw'; s.style.fontSize=(10+Math.random()*14)+'px'; s.style.opacity=.5+Math.random()*.5;
+  s.style.setProperty('--dx',(Math.random()*80-40)+'px'); s.style.animationDuration=(6+Math.random()*6)+'s';
+  document.body.appendChild(s); setTimeout(()=>s.remove(),12500);
+},700);
+function burst(x,y,n=8){const em=['❤️','💕','💖','🌹','✨','💞','❄️'];
+  for(let i=0;i<n;i++){const s=document.createElement('span'); s.className='fly'; s.textContent=em[Math.random()*em.length|0];
+    s.style.left=(x-15)+'px'; s.style.top=(y-15)+'px'; s.style.setProperty('--dx',(Math.random()*240-120)+'px'); s.style.setProperty('--rot',(Math.random()*90-45)+'deg');
+    s.style.animationDelay=(Math.random()*.25)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2200);}}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* ---------- lock ---------- */
+let entered='';
+(function(){const kp=$('keypad');
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{const b=document.createElement('button');
+    b.className='key'+(k===''?' empty':'')+(k==='⌫'?' del':''); b.textContent=k; b.onclick=()=>press(k); kp.appendChild(b);});})();
+function drawDots(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<entered.length))}
+function press(k){
+  if(k==='⌫'){entered=entered.slice(0,-1);drawDots();return}
+  if(entered.length>=4) return; entered+=k; drawDots();
+  if(entered.length===4) setTimeout(()=>{
+    if(entered===D.pin){ $('pinMsg').textContent='Xoş gəldin, ürəyim! ❤️'; burst(innerWidth/2,innerHeight/2,14);
+      unlocked=true; store.set('unlockedPin',D.pin); setTimeout(()=>show(location.hash.slice(1)||'home'),600);
+    } else { const d=$('dots'); d.classList.add('shake'); $('pinMsg').textContent='Yox, yenə yoxla 😉';
+      setTimeout(()=>{d.classList.remove('shake');entered='';drawDots()},450); }
+  },150);
+}
+
+/* ---------- gift ---------- */
+$('giftBox').onclick=e=>{const g=e.currentTarget; if(g.classList.contains('open')) return;
+  const r=g.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,20); g.classList.add('open'); $('giftMsg').classList.add('show');
+  if(navigator.vibrate) navigator.vibrate([30,40,30]);};
+
+/* ---------- miss ---------- */
+let lastMiss=-1;
+$('heartBtn').addEventListener('click',e=>{const L=D.miss; if(!L.length) return;
+  let i; do{i=Math.random()*L.length|0}while(i===lastMiss&&L.length>1); lastMiss=i;
+  const b=$('missMsg'); b.textContent=T(L[i]); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const r=e.currentTarget.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,10); if(navigator.vibrate) navigator.vibrate(30);});
+
+/* ---------- coupons ---------- */
+const cCols=['#e11d48','#c26600','#7c3aed','#0f766e','#d97706','#be123c','#2f7bff','#18b45b'];
+let usedC=[];
+function renderCoupons(){const list=$('couponList'); list.innerHTML='';
+  D.coupons.forEach((c,i)=>{const b=document.createElement('button'); b.className='coupon'+(usedC.includes(i)?' used':''); b.style.setProperty('--c',cCols[i%cCols.length]);
+    b.innerHTML=`<span class="ic">${esc(c.e||'🎟️')}</span><span><b>${esc(T(c.t))}</b><small>${esc(T(c.d))}</small></span><span class="use">İstifadə et</span><span class="stamp">İSTİFADƏ OLUNDU</span>`;
+    b.onclick=()=>{if(!usedC.includes(i)) askCoupon(i)}; list.appendChild(b);});}
+function askCoupon(i){const c=D.coupons[i];
+  modal(`<div class="e">${esc(c.e||'🎟️')}</div><h3>${esc(T(c.t))}</h3><p>Bu kuponu indi istifadə etmək istəyirsən?</p><div class="mrow"><button class="btn white" onclick="closeModal()">Hələ yox</button><button class="btn" onclick="useCoupon(${i})">Bəli! ✅</button></div>`);}
+function useCoupon(i){usedC.push(i); store.set('usedCoupons',usedC); renderCoupons();
+  modal(`<div class="e">🎉</div><h3>Qəbul olundu!</h3><p>${esc(D.him)} sözünü tutacaq 😉</p><div class="mrow"><button class="btn purple" onclick="closeModal()">Super! ❤️</button></div>`);
+  burst(innerWidth/2,innerHeight/2,14);}
+$('resetCoupons').onclick=()=>{usedC=[];store.set('usedCoupons',usedC);renderCoupons()};
+
+/* ---------- counters ---------- */
+const fmt=n=>n.toLocaleString('en-US').replace(/,/g,' ');
+const untilParts=(t,n)=>{const s=Math.max(0,Math.floor((t-n)/1000));return[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60)]};
+function tick(){
+  const MET=new Date(D.met); if(isNaN(MET)) return; const now=new Date();
+  let tm=(now.getFullYear()-MET.getFullYear())*12+(now.getMonth()-MET.getMonth());
+  const at=t=>new Date(MET.getFullYear(),MET.getMonth()+t,MET.getDate(),MET.getHours(),MET.getMinutes());
+  if(at(tm)>now) tm--; if(tm<0) tm=0; const a=at(tm); let diff=Math.max(0,Math.floor((now-a)/1000));
+  $('cY').textContent=Math.floor(tm/12); $('cM').textContent=tm%12; $('cD').textContent=Math.floor(diff/86400); diff%=86400;
+  $('cH').textContent=Math.floor(diff/3600); diff%=3600; $('cMi').textContent=Math.floor(diff/60); $('cS').textContent=diff%60;
+  let an=new Date(now.getFullYear(),MET.getMonth(),MET.getDate(),MET.getHours(),MET.getMinutes()); if(an<=now) an.setFullYear(an.getFullYear()+1);
+  [$('bD').textContent,$('bH').textContent,$('bM').textContent]=untilParts(an,now);
+  [$('nD').textContent,$('nH').textContent,$('nM').textContent]=untilParts(new Date(now.getFullYear()+1,0,1),now);
+  const days=Math.max(0,Math.floor((now-MET)/86400000)); $('fDays').textContent=fmt(days); $('fLove').textContent=fmt(days*3);
+  $('fNY').textContent=Math.max(1,(now.getMonth()===0?now.getFullYear()-1:now.getFullYear())-MET.getFullYear()+1);
+}
+setInterval(tick,1000);
+
+/* ---------- album ---------- */
+const aCols=['#e11d48,#fb7185','#7c3aed,#a78bfa','#0f766e,#14b8a6','#d97706,#fbbf24','#2f7bff,#6fb0ff','#be123c,#f472b6'];
+function renderAlbum(){const g=$('albumGrid'); g.innerHTML='';
+  D.album.slice(0,6).forEach((a,i)=>{const c=document.createElement('button'); c.className='card'; const p=safeUrl(D.photos[i]);
+    c.innerHTML=`<div class="card-in"><div class="face front" style="background:linear-gradient(135deg,${aCols[i%6]})"><div class="ph${p?' has':''}" ${p?`style="background-image:url('${esc(p)}')"`:''}><div><i>📷</i><small>Şəkil yeri</small></div></div><b>${esc(T(a.t))}</b><small>${esc(a.d)}</small><span class="flipme">👆 Çevir</span></div><div class="face back-face">${esc(T(a.s))}</div></div>`;
+    c.onclick=()=>c.classList.toggle('flip'); g.appendChild(c);});}
+
+/* ---------- mood ---------- */
+const moods=[
+ ['😢','Kədərliyəm','#2f7bff','Gəl qucağıma. Kədərini mənə ver, gülüşünü özündə saxla 🤍','İndi sənə zəng edirəm.'],
+ ['😋','Acam','#ff8a00','Hazırlaş — sevdiyin yerə gedirik! 🍕','Hesab məndən 😉'],
+ ['🥺','Darıxıram','#e11d48','Mən də! Bu axşam görüşək? 🤗','“Darıxdım” bölməsinə bax.'],
+ ['😴','Yorğunam','#00a99d','Bir az dincəl, gözəlim. Sənə isti çay gətirim? ☕','Bu axşam heç nə etmirik — sadəcə film.'],
+ ['🥰','Xoşbəxtəm','#18b45b','Sən xoşbəxt olanda dünya daha gözəl olur ✨','Səbəbini mənə də danış!'],
+ ['😤','Əsəbiyəm','#be123c','Kimdir səni əsəbləşdirən? 😄 Gəl danış, birlikdə həll edək 🤝','Bir şokolad da alıram.'],
+ ['🥶','Üşüyürəm','#7c3aed','Şərfimi götür, əllərini cibimə qoy 🧣','Qış bizə yaraşır.'],
+ ['💭','Səni düşünürəm','#d97706','Mən də elə indi səni düşünürdüm! Bu təsadüf deyil 💞','Ürəklərimiz eyni dalğadadır.']];
+(function(){const mg=$('moodGrid'),ma=$('moodAnswer');
+  moods.forEach(m=>{const b=document.createElement('button'); b.className='mood'; b.style.setProperty('--c',m[2]); b.innerHTML=`<span class="e">${m[0]}</span>${m[1]}`;
+    b.onclick=()=>{mg.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      ma.innerHTML=`💬 ${m[3]}<small>❤️ ${m[4]}</small>`; ma.style.background=`linear-gradient(135deg,${m[2]},var(--purple))`;
+      ma.classList.remove('show'); void ma.offsetWidth; ma.classList.add('show'); setTimeout(()=>ma.scrollIntoView({behavior:'smooth',block:'center'}),80);};
+    mg.appendChild(b);});})();
+
+/* ---------- quiz ---------- */
+let qi=0,score=0;
+function renderQ(){const box=$('qcard'),Q=D.quiz; $('qbar').style.width=(Q.length?qi/Q.length*100:0)+'%';
+  if(!Q.length){box.innerHTML='<p class="lead">Hələ sual yoxdur.</p>';return}
+  if(qi>=Q.length){const r=score===Q.length?['🏆','Mənim ruh əkizim!','Məni məndən yaxşı tanıyırsan ❤️']:score>=Q.length*0.6?['🥰','Əla!','Az qalıb — bu axşam qalanını danışarıq 😉']:['🤭','Hmm…','Deməli, daha çox görüşməliyik! 😄'];
+    box.innerHTML=`<div class="result"><div class="e">${r[0]}</div><h3>${score} / ${Q.length}</h3><h3 style="font-size:24px;color:var(--pink)">${r[1]}</h3><p>${r[2]}</p><button class="btn" id="qAgain">🔄 Yenidən oyna</button></div>`;
+    $('qAgain').onclick=()=>{qi=0;score=0;renderQ()}; if(score>=Q.length*0.6) burst(innerWidth/2,innerHeight/2,16); return}
+  const q=Q[qi];
+  box.innerHTML=`<div class="qnum">Sual ${qi+1} / ${Q.length}</div><div class="qtext">${esc(T(q.q))}</div>`+q.o.map((o,i)=>`<button class="opt" data-i="${i}">${'ABCD'[i]}) ${esc(T(o))}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    box.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('ok')});
+    if(i===q.a){score++;const r=b.getBoundingClientRect();burst(r.left+60,r.top,6)} else b.classList.add('no');
+    setTimeout(()=>{qi++;renderQ()},1100);});}
+
+/* ---------- plans ---------- */
+const pCols=['#e11d48','#7c3aed','#0f766e','#d97706','#2f7bff','#18b45b'];
+let planDone={},extraPlans=[];
+function renderPlans(){const all=D.plans.concat(extraPlans); const list=$('planList'); list.innerHTML='';
+  all.forEach((p,i)=>{const b=document.createElement('button'); const d=!!planDone[p.t]; b.className='plan'+(d?' done':''); b.style.setProperty('--c',pCols[i%6]);
+    b.innerHTML=`<span class="box">${d?'✓':''}</span><span class="tx">${esc(T(p.t))}</span><span class="em">${esc(p.e||'💫')}</span>`;
+    b.onclick=()=>{planDone[p.t]=!planDone[p.t]; store.set('planDone',planDone); renderPlans(); if(planDone[p.t]){const r=b.getBoundingClientRect();burst(r.left+30,r.top+20,8)}}; list.appendChild(b);});
+  const done=all.filter(p=>planDone[p.t]).length; $('progTxt').textContent=`${done} / ${all.length} arzu gerçək oldu`; $('pbar').style.width=(all.length?done/all.length*100:0)+'%';}
+$('addPlan').onclick=()=>{const inp=$('planInput'),t=inp.value.trim(); if(!t) return; extraPlans.push({t,e:'💫'}); store.set('extraPlans',extraPlans); inp.value=''; renderPlans()};
+$('planInput').addEventListener('keydown',e=>{if(e.key==='Enter') $('addPlan').click()});
+
+/* ---------- render all ---------- */
+function renderAll(){
+  usedC=store.get('usedCoupons',[]); planDone=store.get('planDone',{}); extraPlans=store.get('extraPlans',[]);
+  document.title=`${D.her} üçün — Sevgilim Cibimdə ❤️`;
+  $('hint').textContent='🔑 '+D.hint; $('hHello').textContent=`Salam, ${D.her}! ❤️`; $('hSub').textContent=`${D.him} həmişə cibindədir. Nə lazım olsa — bas! 🎄`;
+  $('tMiss').textContent=`Bas, ${D.him} cavab versin`; $('missLead').textContent=`Darıxanda ürəyə bas — ${D.him} sənə yazsın 👇`; $('missSign').textContent=`— ${D.him} 💕`;
+  $('couponLead').textContent=`Kupona bas və istifadə et. ${D.him} sözünün ağasıdır! 😉`; $('giftText').textContent=T(D.giftmsg); $('giftSign').textContent=`— ${D.him} 💕`;
+  const p0=safeUrl(D.photos[0]); $('avatar').innerHTML=p0?`<img src="${esc(p0)}" alt="">`:'💑';
+  $('letterBox').innerHTML=String(D.letter).split('\n').filter(x=>x.trim()).map(x=>`<p>${esc(T(x))}</p>`).join('')+`<p style="text-align:right">Səni sonsuz sevən,<br><b style="color:var(--pink)">${esc(D.him)} ❤️</b></p>`;
+  renderCoupons(); renderAlbum(); renderPlans(); qi=0; score=0; renderQ(); tick();
+}
+
+/* ---------- install (PWA) ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone) $('installBtn').style.display='none';
+$('installBtn').onclick=async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  modal(ios?`<div class="e">📲</div><h3>iPhone-a yüklə</h3><p>1️⃣ Safari-də aşağıdakı <b>Paylaş ⬆️</b> düyməsinə bas<br>2️⃣ <b>“Ana ekrana əlavə et”</b> seç<br>3️⃣ <b>“Əlavə et”</b> bas</p><div class="mrow"><button class="btn purple" onclick="closeModal()">Başa düşdüm 👍</button></div>`
+    :`<div class="e">📲</div><h3>Telefona yüklə</h3><p>1️⃣ Chrome-da yuxarıdakı <b>⋮</b> menyusuna bas<br>2️⃣ <b>“Ana ekrana əlavə et”</b> və ya <b>“Tətbiqi quraşdır”</b> seç</p><div class="mrow"><button class="btn purple" onclick="closeModal()">Başa düşdüm 👍</button></div>`);};
+function setupPWA(){
+  try{const base=new URL('./',location.href);
+    const man={name:`${D.her} üçün — Sevgilim Cibimdə`,short_name:'Sevgilim Cibimdə',start_url:new URL('./?id='+ID,base).href,scope:base.href,display:'standalone',orientation:'portrait',background_color:'#fff1f4',theme_color:'#e11d48',lang:'az',
+      icons:[{src:new URL('icon-192.png',base).href,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:new URL('icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    const l=document.querySelector('link[rel=manifest]'); if(l) l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));}catch(e){}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ================= EDITOR ================= */
+let CODE='',W=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fdate=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:''};
+function buildEditor(){
+  const link=new URL('./?id='+ID,location.href).href;
+  $('editBody').innerHTML=`
+  <div class="card2"><h3>🔗 Hədiyyə linki</h3><p class="lead" style="margin:0">Hazır olanda bu linki sevgilinə göndər:</p><div class="linkbox">${esc(link)}</div>
+    <div style="margin-top:10px"><a class="btn white" style="text-decoration:none;font-size:16px;padding:10px 16px" href="${esc(link)}" target="_blank" rel="noopener">👀 Necə göründüyünə bax</a></div></div>
+  <div class="card2"><h3>👫 Adlar və tarix</h3>
+    <div class="row2"><div><label>Sənin adın</label><input type="text" id="eHim" maxlength="30" value="${esc(W.him)}"></div><div><label>Sevgilinin adı</label><input type="text" id="eHer" maxlength="30" value="${esc(W.her)}"></div></div>
+    <label>Tanış olduğunuz gün və saat</label><input type="datetime-local" id="eMet" value="${esc(W.met)}">
+    <label>Giriş şifrəsi (4 rəqəm)</label><input type="tel" id="ePin" maxlength="4" inputmode="numeric" value="${esc(W.pin)}">
+    <label>Şifrə ipucu (ekranda görünür)</label><input type="text" id="eHint" maxlength="90" value="${esc(W.hint)}"></div>
+  <div class="card2"><h3>📸 Şəkillər və xatirələr</h3><p class="lead" style="margin:0 0 10px">Hər kartın üzündə şəkil, arxasında hekayə görünür.</p>
+    ${[0,1,2,3,4,5].map(i=>{const a=W.album[i]||{t:'',d:'',s:''},p=safeUrl(W.photos[i]);return `<div class="slot">
+      <div class="pv" id="pv${i}" ${p?`style="background-image:url('${esc(p)}')"`:''}>${p?'':'📷 Şəkil yoxdur'}</div>
+      <label class="pick">📤 Şəkil seç<input type="file" accept="image/*" data-slot="${i}"></label>
+      <label>Başlıq</label><input type="text" id="aT${i}" maxlength="40" value="${esc(a.t)}">
+      <label>Tarix / dövr</label><input type="text" id="aD${i}" maxlength="20" value="${esc(a.d)}">
+      <label>Arxasındakı hekayə</label><textarea id="aS${i}" maxlength="300">${esc(a.s)}</textarea></div>`}).join('')}</div>
+  <div class="card2"><h3>🧠 Test sualları</h3><p class="lead" style="margin:0">Hazır suallar var. Dəyiş, sil və ya yenisini əlavə et. ● düzgün cavabı göstərir.</p><div id="qList"></div><button class="btn white" id="addQ" style="width:100%">＋ Sual əlavə et</button></div>
+  <div class="card2"><h3>🗺️ Birlikdə arzular</h3><div id="pList"></div><button class="btn white" id="addP" style="width:100%">＋ Arzu əlavə et</button></div>
+  <div class="card2"><h3>🎟️ Kuponlar</h3><div id="cList"></div><button class="btn white" id="addC" style="width:100%">＋ Kupon əlavə et</button></div>
+  <div class="card2"><h3>🎁 Yeni il mesajı</h3><textarea id="eGift" maxlength="400">${esc(W.giftmsg)}</textarea></div>
+  <div class="card2"><h3>🥺 “Darıxdım” mesajları</h3><p class="lead" style="margin:0">Hər sətir ayrı mesajdır.</p><textarea id="eMiss" style="min-height:180px">${esc(W.miss.join('\n'))}</textarea></div>
+  <div class="card2"><h3>💌 Məktub</h3><p class="lead" style="margin:0">Hər sətir ayrı abzasdır. Altdan imzanız avtomatik əlavə olunur.</p><textarea id="eLetter" style="min-height:220px">${esc(W.letter)}</textarea></div>`;
+  renderLists();
+}
+function renderLists(){
+  $('qList').innerHTML=W.quiz.map((x,i)=>`<div class="qe"><label>Sual ${i+1}</label><input type="text" class="qq" maxlength="100" value="${esc(x.q)}">`+
+    [0,1,2,3].map(j=>`<div class="opt-row"><input type="radio" name="qr${i}" value="${j}" ${x.a===j?'checked':''}><input type="text" class="qo" maxlength="60" placeholder="Variant ${'ABCD'[j]}" value="${esc(x.o[j]||'')}"></div>`).join('')+
+    `<button class="rm" data-rm="q:${i}">🗑 Sil</button></div>`).join('');
+  $('pList').innerHTML=W.plans.map((x,i)=>`<div class="pe"><div class="row2" style="grid-template-columns:70px 1fr"><input type="text" class="pe-e" maxlength="4" value="${esc(x.e)}"><input type="text" class="pe-t" maxlength="70" value="${esc(x.t)}"></div><button class="rm" data-rm="p:${i}">🗑 Sil</button></div>`).join('');
+  $('cList').innerHTML=W.coupons.map((x,i)=>`<div class="ce"><div class="row2" style="grid-template-columns:70px 1fr"><input type="text" class="ce-e" maxlength="4" value="${esc(x.e)}"><input type="text" class="ce-t" maxlength="40" placeholder="Kuponun adı" value="${esc(x.t)}"></div><input type="text" class="ce-d" maxlength="60" placeholder="Qısa izah" style="margin-top:8px" value="${esc(x.d)}"><button class="rm" data-rm="c:${i}">🗑 Sil</button></div>`).join('');
+}
+function syncLists(){
+  W.quiz=[...document.querySelectorAll('.qe')].map(el=>({q:el.querySelector('.qq').value,o:[...el.querySelectorAll('.qo')].map(x=>x.value),a:+(el.querySelector('input[type=radio]:checked')||{value:0}).value}));
+  W.plans=[...document.querySelectorAll('.pe')].map(el=>({e:el.querySelector('.pe-e').value,t:el.querySelector('.pe-t').value}));
+  W.coupons=[...document.querySelectorAll('.ce')].map(el=>({e:el.querySelector('.ce-e').value,t:el.querySelector('.ce-t').value,d:el.querySelector('.ce-d').value}));
+}
+$('editBody').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'); const id=e.target.id;
+  if(rm){syncLists(); const[k,i]=rm.dataset.rm.split(':'); ({q:W.quiz,p:W.plans,c:W.coupons})[k].splice(+i,1); renderLists(); return}
+  if(id==='addQ'){syncLists(); W.quiz.push({q:'',o:['','','',''],a:0}); renderLists()}
+  if(id==='addP'){syncLists(); W.plans.push({e:'💫',t:''}); renderLists()}
+  if(id==='addC'){syncLists(); W.coupons.push({e:'🎟️',t:'',d:''}); renderLists()}
+});
+$('editBody').addEventListener('change',async e=>{
+  const f=e.target; if(!(f.type==='file'&&f.dataset.slot!==undefined&&f.files[0])) return;
+  const i=+f.dataset.slot,pv=$('pv'+i); pv.textContent='⏳ Yüklənir…'; pv.style.backgroundImage='';
+  try{const blob=await resizeImg(f.files[0]); const url=await uploadImg(blob,`${ID}/p${i}-${Date.now()}.jpg`);
+    W.photos[i]=url; pv.textContent=''; pv.style.backgroundImage=`url('${url}')`; $('saveStatus').textContent='Şəkil yükləndi. Sonda “Yadda saxla” bas.'; $('saveStatus').className='status ok';
+  }catch(err){pv.textContent='❌ Alınmadı'; $('saveStatus').textContent='Şəkil yüklənmədi: '+String(err.message||err).slice(0,120); $('saveStatus').className='status err';}
+});
+function collect(){
+  syncLists(); const v=id=>$(id).value, d=clone(W);
+  d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
+  d.pin=v('ePin').replace(/\D/g,''); if(d.pin.length!==4) throw new Error('Şifrə düz 4 rəqəm olmalıdır');
+  d.hint=v('eHint').trim()||W.hint; d.giftmsg=v('eGift').trim(); d.letter=v('eLetter').trim();
+  d.miss=v('eMiss').split('\n').map(x=>x.trim()).filter(Boolean);
+  d.album=[0,1,2,3,4,5].map(i=>({t:v('aT'+i).trim(),d:v('aD'+i).trim(),s:v('aS'+i).trim()}));
+  d.quiz=W.quiz.map(x=>{const raw=x.o.map(o=>o.trim()); if(!x.q.trim()||!raw[x.a]) return null; const o=raw.filter(Boolean); if(o.length<2) return null;
+    return{q:x.q.trim(),o,a:raw.slice(0,x.a).filter(Boolean).length}}).filter(Boolean);
+  d.plans=W.plans.filter(x=>x.t.trim()).map(x=>({e:x.e.trim()||'💫',t:x.t.trim()}));
+  d.coupons=W.coupons.filter(x=>x.t.trim()).map(x=>({e:x.e.trim()||'🎟️',t:x.t.trim(),d:x.d.trim()}));
+  return d;
+}
+$('saveBtn').onclick=async()=>{const st=$('saveStatus'); st.className='status'; st.textContent='Saxlanır…';
+  try{const d=collect(); const ok=await rpc('save_gift',{p_id:ID,p_code:CODE,p_data:d}); if(ok!==true) throw new Error('Redaktə kodu səhvdir');
+    W=d; D=Object.assign(defaults(),d); store.set('cache',d); st.textContent='✅ Yadda saxlandı! Hədiyyə linki artıq yenilənib.'; st.className='status ok'; burst(innerWidth/2,innerHeight/2,12);
+  }catch(err){st.textContent='❌ '+String(err.message||err).slice(0,140); st.className='status err';}};
+async function login(){const st=$('codeStatus'); st.className='status'; st.textContent='Yoxlanır…';
+  try{const ok=await rpc('check_code',{p_id:ID,p_code:$('codeInput').value.trim()}); if(ok!==true){st.textContent='❌ Kod səhvdir'; st.className='status err'; return}
+    CODE=$('codeInput').value.trim(); W=clone(D); while(W.album.length<6) W.album.push({t:'',d:'',s:''}); buildEditor(); show('edit');
+  }catch(e){st.textContent='❌ Bağlantı xətası'; st.className='status err';}}
+$('codeBtn').onclick=login; $('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter') login()});
+
+/* ================= BOOT ================= */
+(async()=>{
+  let ok=false;
+  try{const data=await rpc('get_gift',{p_id:ID}); if(data&&typeof data==='object'){D=Object.assign(defaults(),data); store.set('cache',data); ok=true}}
+  catch(e){const c=store.get('cache',null); if(c){D=Object.assign(defaults(),c); ok=true}}
+  if(!ok){show('err'); return}
+  if(!Array.isArray(D.photos)) D.photos=['','','','','',''];
+  renderAll();
+  if(EDIT){show('editLogin'); return}
+  setupPWA();
+  if(store.get('unlockedPin','')===D.pin) unlocked=true;
+  show(unlocked?(location.hash.slice(1)||'home'):'lock');
+})();
+</script>
+</body>
+</html>
