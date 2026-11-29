@@ -545,7 +545,7 @@ async function uploadBlob(blob,path,type){
 /* ---------- default content (hazır suallar və arzular) ---------- */
 function defaults(){return{
  her:'Leyla',him:'Kamran',met:'2022-12-12T19:00',pin:'1212',hint:'Şifrə: tanış olduğumuz gün və ay (4 rəqəm)',
- photos:['','','','','',''],voice:'',notify:'',notifyAll:false,
+ photos:['','','','','',''],voice:'',notify:'',notifyAll:false,waNum:'',
  giftmsg:'Yeni ilin mübarək, ürəyim! 2027-də də hər səhərim səninlə başlasın. Bu il bütün arzuların gerçək olsun — ən böyük arzum isə sənsən. ❤️',
  album:[
   {t:'İlk görüşümüz',d:'12.12.2022',s:'O axşam qar yağırdı. Sən gülümsədin və mən başa düşdüm ki, bu, adi görüş deyil.'},
@@ -650,8 +650,10 @@ function renderCoupons(){const list=$('couponList'); list.innerHTML='';
     b.onclick=()=>{if(!usedC.includes(i)) askCoupon(i)}; list.appendChild(b);});}
 function askCoupon(i){const c=D.coupons[i];
   modal(`<div class="e">${esc(c.e||'🎟️')}</div><h3>${esc(T(c.t))}</h3><p>Bu kuponu indi istifadə etmək istəyirsən?</p><div class="mrow"><button class="btn white" onclick="closeModal()">Hələ yox</button><button class="btn" onclick="useCoupon(${i})">Bəli! ✅</button></div>`);}
+function waLink(text){let n=String(D.waNum||'').replace(/\D/g,''); if(n.length===10&&n[0]==='0') n='994'+n.slice(1); else if(n.length===9) n='994'+n; if(n.length<11||n.length>15) return ''; return 'https://wa.me/'+n+'?text='+encodeURIComponent(text)}
 function useCoupon(i){notify('c'+i,`🎟️ ${D.her} “${T(D.coupons[i].t)}” kuponunu istifadə etdi! Sözünü tutmaq vaxtıdır 😉`,0,5,'tickets'); usedC.push(i); store.set('usedCoupons',usedC); renderCoupons();
-  modal(`<div class="e">🎉</div><h3>Qəbul olundu!</h3><p>${esc(D.him)} sözünü tutacaq 😉</p><div class="mrow"><button class="btn purple" onclick="closeModal()">Super! ❤️</button></div>`);
+  const wa=waLink(`🎟️ Salam ${D.him}! Mən “${T(D.coupons[i].t)}” kuponunu istifadə edirəm 😉❤️`);
+  modal(`<div class="e">🎉</div><h3>Qəbul olundu!</h3><p>${esc(D.him)} sözünü tutacaq 😉</p>${wa?`<a class="btn" style="text-decoration:none;display:block;margin-bottom:10px" href="${esc(wa)}" target="_blank" rel="noopener">💬 ${esc(D.him)}-a WhatsApp-da xəbər ver</a>`:''}<div class="mrow"><button class="btn purple" onclick="closeModal()">Super! ❤️</button></div>`);
   burst(innerWidth/2,innerHeight/2,14);}
 $('resetCoupons').onclick=()=>{usedC=[];store.set('usedCoupons',usedC);renderCoupons()};
 
@@ -780,7 +782,9 @@ function buildEditor(){
     <div id="voiceBox"></div>
     <button class="btn white" id="recBtn" style="width:100%;margin-top:10px">🎙️ Səs yaz</button>
     <label class="pick" style="margin-top:10px">📤 Səs faylı seç<input type="file" accept="audio/*" id="voiceFile"></label></div>
-  <div class="card2"><h3>🔔 Bildiriş</h3><p class="lead" style="margin:0 0 6px">${esc(W.her)} bir kuponu istifadə edəndə sənin telefonuna bildiriş gəlsin.</p>
+  <div class="card2"><h3>💬 WhatsApp ilə xəbər</h3><p class="lead" style="margin:0 0 6px">${esc(W.her)} kuponu istifadə edəndə “Xəbər ver” düyməsi çıxır. Basanda sənin WhatsApp-ına hazır mesaj açılır, o da yalnız göndər basır.</p>
+    <label>Sənin WhatsApp nömrən (məs. 0554550013)</label><input type="tel" id="eWaNum" maxlength="16" inputmode="tel" value="${esc(W.waNum||'')}"></div>
+  <div class="card2"><h3>🔔 Bildiriş (qabaqcıl, ntfy)</h3><p class="lead" style="margin:0 0 6px">${esc(W.her)} bir kuponu istifadə edəndə sənin telefonuna bildiriş gəlsin.</p>
     <p class="lead" style="margin:0 0 6px;font-size:15px">1) Telefona pulsuz <b>ntfy</b> tətbiqini yüklə. 2) “＋” bas, aşağıdakı adı yaz və Subscribe et. 3) Sonda “Yadda saxla” bas.</p>
     <label>Bildiriş adı</label><input type="text" id="eNotify" maxlength="40" value="${esc(W.notify||'')}">
     <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="eNotifyAll" style="width:24px;height:24px;accent-color:#e11d48" ${W.notifyAll?'checked':''}> Başqa hərəkətlərə də bildiriş (tətbiqi açanda, “Darıxdım”, arzu, əhval, test, hədiyyə, səs)</label>
@@ -824,7 +828,7 @@ $('editBody').addEventListener('change',async e=>{
 });
 function collect(){
   syncLists(); const v=id=>$(id).value, d=clone(W);
-  d.notifyAll=$('eNotifyAll').checked; d.notify=v('eNotify').trim().replace(/[^A-Za-z0-9_-]/g,''); if(d.notify&&d.notify.length<6) throw new Error('Bildiriş adı ən azı 6 simvol olmalıdır'); d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
+  d.notifyAll=$('eNotifyAll').checked; d.waNum=$('eWaNum').value.replace(/[^\d+]/g,''); d.notify=v('eNotify').trim().replace(/[^A-Za-z0-9_-]/g,''); if(d.notify&&d.notify.length<6) throw new Error('Bildiriş adı ən azı 6 simvol olmalıdır'); d.him=v('eHim').trim()||W.him; d.her=v('eHer').trim()||W.her; d.met=v('eMet')||W.met;
   d.pin=v('ePin').replace(/\D/g,''); if(d.pin.length!==4) throw new Error('Şifrə düz 4 rəqəm olmalıdır');
   d.hint=v('eHint').trim()||W.hint; d.giftmsg=v('eGift').trim(); d.letter=v('eLetter').trim();
   d.miss=v('eMiss').split('\n').map(x=>x.trim()).filter(Boolean);
