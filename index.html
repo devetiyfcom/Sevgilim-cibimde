@@ -6,9 +6,14 @@
 <title>Sevgilim Cibimdə ❤️</title>
 <meta name="description" content="Sevgilinə cibində daşıyacağı sevgi tətbiqi — Devetify">
 <meta name="theme-color" content="#e11d48">
-<meta property="og:title" content="Sevgilim Cibimdə ❤️">
-<meta property="og:description" content="Sevgilinə cibində daşıyacağı sevgi tətbiqi">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:description" content="Aç və bax — ürəyində daşıyacağın sevgi tətbiqi 💌">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sevgilim Cibimdə ❤️ Sənin üçün bir hədiyyə var">
+<meta property="og:image" content="https://devetiyfcom.github.io/Sevgilim-cibimde/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://devetiyfcom.github.io/Sevgilim-cibimde/og.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -350,6 +355,13 @@ body{background:#fff1f4;background-image:
 .pick:active{transform:translateY(5px);box-shadow:none}
 .pick input{display:none}
 .linkbox{word-break:break-all;font-size:14px;font-weight:700;background:#f4f0ff;border-radius:12px;padding:8px 10px;margin-top:6px}
+.mic{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:#e11d48;color:#fff;font-size:28px;display:none;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--ink);cursor:pointer}
+.mic:active{transform:translateY(6px);box-shadow:none}
+.mic.on{background:#18b45b;animation:beat .8s infinite}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:86vw;background:var(--ink);color:#fff;font-weight:800;padding:10px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
+.toast.show{opacity:1}
+.vplay{margin-top:16px;width:100%}
+.vbox audio{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -412,6 +424,7 @@ body{background:#fff1f4;background-image:
     <button class="heart-btn" id="heartBtn"><div><span>❤️</span>Bas mənə!</div></button>
     <div class="bubble" id="missMsg">Ürəyə bas... 💌</div>
     <div class="sign" id="missSign"></div>
+    <button class="btn purple vplay" style="display:none">🔊 Səs mesajını dinlə</button>
   </div>
 </section>
 
@@ -466,6 +479,7 @@ body{background:#fff1f4;background-image:
 <section id="letter" class="screen">
   <div class="topbar"><button class="back" data-go="home">‹ Geri</button><h2>Məktub 💌</h2></div>
   <div class="letter" id="letterBox"></div>
+  <button class="btn purple vplay" style="display:none">🔊 Səs mesajını dinlə</button>
 </section>
 
 <!-- EDITOR -->
@@ -487,6 +501,8 @@ body{background:#fff1f4;background-image:
 </section>
 
 </div>
+<button class="mic" id="mic" aria-label="Səslə idarə" title="Bas və de: darıxdım, kuponlar, albom…">🎤</button>
+<div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <script>
@@ -500,6 +516,7 @@ rawStore('sc_lastId',ID);
 const store={get(k,d){try{const v=localStorage.getItem('sc_'+ID+'_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sc_'+ID+'_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const safeUrl=u=>(typeof u==='string'&&u.startsWith(SB_URL+'/storage/'))?u:'';
 
 /* ---------- Supabase ---------- */
@@ -519,10 +536,16 @@ async function uploadImg(blob,path){
   return `${SB_URL}/storage/v1/object/public/gift-photos/${path}`;
 }
 
+async function uploadBlob(blob,path,type){
+  const r=await fetch(`${SB_URL}/storage/v1/object/gift-photos/${path}`,{method:'POST',headers:{...hdr(),'Content-Type':type,'x-upsert':'true','cache-control':'max-age=31536000'},body:blob});
+  if(!r.ok) throw new Error(await r.text());
+  return `${SB_URL}/storage/v1/object/public/gift-photos/${path}`;
+}
+
 /* ---------- default content (hazır suallar və arzular) ---------- */
 function defaults(){return{
  her:'Leyla',him:'Kamran',met:'2022-12-12T19:00',pin:'1212',hint:'Şifrə: tanış olduğumuz gün və ay (4 rəqəm)',
- photos:['','','','','',''],
+ photos:['','','','','',''],voice:'',
  giftmsg:'Yeni ilin mübarək, ürəyim! 2027-də də hər səhərim səninlə başlasın. Bu il bütün arzuların gerçək olsun — ən böyük arzum isə sənsən. ❤️',
  album:[
   {t:'İlk görüşümüz',d:'12.12.2022',s:'O axşam qar yağırdı. Sən gülümsədin və mən başa düşdüm ki, bu, adi görüş deyil.'},
@@ -557,6 +580,7 @@ function show(id){
   else if(!unlocked&&id!=='lock'&&id!=='loading'&&id!=='err') id='lock';
   if(!$(id)) id='home';
   screens.forEach(s=>s.classList.toggle('active',s.id===id)); scrollTo(0,0);
+  $('mic').style.display=(SR&&!EDIT&&unlocked&&!['lock','loading','err'].includes(id))?'flex':'none';
 }
 function go(id){ if(location.hash!=='#'+id) location.hash=id; else show(id); }
 addEventListener('hashchange',()=>{ if(!EDIT) show(location.hash.slice(1)||'home'); });
@@ -698,6 +722,7 @@ function renderAll(){
   $('couponLead').textContent=`Kupona bas və istifadə et. ${D.him} sözünün ağasıdır! 😉`; $('giftText').textContent=T(D.giftmsg); $('giftSign').textContent=`— ${D.him} 💕`;
   const p0=safeUrl(D.photos[0]); $('avatar').innerHTML=p0?`<img src="${esc(p0)}" alt="">`:'💑';
   $('letterBox').innerHTML=String(D.letter).split('\n').filter(x=>x.trim()).map(x=>`<p>${esc(T(x))}</p>`).join('')+`<p style="text-align:right">Səni sonsuz sevən,<br><b style="color:var(--pink)">${esc(D.him)} ❤️</b></p>`;
+  document.querySelectorAll('.vplay').forEach(b=>b.style.display=safeUrl(D.voice)?'':'none');
   renderCoupons(); renderAlbum(); renderPlans(); qi=0; score=0; renderQ(); tick();
 }
 
@@ -742,10 +767,14 @@ function buildEditor(){
   <div class="card2"><h3>🧠 Test sualları</h3><p class="lead" style="margin:0">Hazır suallar var. Dəyiş, sil və ya yenisini əlavə et. ● düzgün cavabı göstərir.</p><div id="qList"></div><button class="btn white" id="addQ" style="width:100%">＋ Sual əlavə et</button></div>
   <div class="card2"><h3>🗺️ Birlikdə arzular</h3><div id="pList"></div><button class="btn white" id="addP" style="width:100%">＋ Arzu əlavə et</button></div>
   <div class="card2"><h3>🎟️ Kuponlar</h3><div id="cList"></div><button class="btn white" id="addC" style="width:100%">＋ Kupon əlavə et</button></div>
+  <div class="card2 vbox"><h3>🎙️ Səs mesajı</h3><p class="lead" style="margin:0 0 8px">Öz səsini yaz (1 dəqiqəyə qədər) və ya mp3 / səs faylı yüklə (5 MB-a qədər). Sevgilin “Darıxdım” və “Məktub” bölməsində dinləyəcək.</p>
+    <div id="voiceBox"></div>
+    <button class="btn white" id="recBtn" style="width:100%;margin-top:10px">🎙️ Səs yaz</button>
+    <label class="pick" style="margin-top:10px">📤 Səs faylı seç<input type="file" accept="audio/*" id="voiceFile"></label></div>
   <div class="card2"><h3>🎁 Yeni il mesajı</h3><textarea id="eGift" maxlength="400">${esc(W.giftmsg)}</textarea></div>
   <div class="card2"><h3>🥺 “Darıxdım” mesajları</h3><p class="lead" style="margin:0">Hər sətir ayrı mesajdır.</p><textarea id="eMiss" style="min-height:180px">${esc(W.miss.join('\n'))}</textarea></div>
   <div class="card2"><h3>💌 Məktub</h3><p class="lead" style="margin:0">Hər sətir ayrı abzasdır. Altdan imzanız avtomatik əlavə olunur.</p><textarea id="eLetter" style="min-height:220px">${esc(W.letter)}</textarea></div>`;
-  renderLists();
+  renderLists(); renderVoiceBox();
 }
 function renderLists(){
   $('qList').innerHTML=W.quiz.map((x,i)=>`<div class="qe"><label>Sual ${i+1}</label><input type="text" class="qq" maxlength="100" value="${esc(x.q)}">`+
@@ -762,12 +791,15 @@ function syncLists(){
 $('editBody').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]'); const id=e.target.id;
   if(rm){syncLists(); const[k,i]=rm.dataset.rm.split(':'); ({q:W.quiz,p:W.plans,c:W.coupons})[k].splice(+i,1); renderLists(); return}
+  if(id==='voiceDel'){W.voice=''; renderVoiceBox(); return}
+  if(id==='recBtn'){toggleRec(); return}
   if(id==='addQ'){syncLists(); W.quiz.push({q:'',o:['','','',''],a:0}); renderLists()}
   if(id==='addP'){syncLists(); W.plans.push({e:'💫',t:''}); renderLists()}
   if(id==='addC'){syncLists(); W.coupons.push({e:'🎟️',t:'',d:''}); renderLists()}
 });
 $('editBody').addEventListener('change',async e=>{
-  const f=e.target; if(!(f.type==='file'&&f.dataset.slot!==undefined&&f.files[0])) return;
+  const f=e.target; if(f.id==='voiceFile'&&f.files[0]){const fl=f.files[0]; await sendVoice(fl,fl.type||'audio/mpeg'); f.value=''; return}
+  if(!(f.type==='file'&&f.dataset.slot!==undefined&&f.files[0])) return;
   const i=+f.dataset.slot,pv=$('pv'+i); pv.textContent='⏳ Yüklənir…'; pv.style.backgroundImage='';
   try{const blob=await resizeImg(f.files[0]); const url=await uploadImg(blob,`${ID}/p${i}-${Date.now()}.jpg`);
     W.photos[i]=url; pv.textContent=''; pv.style.backgroundImage=`url('${url}')`; $('saveStatus').textContent='Şəkil yükləndi. Sonda “Yadda saxla” bas.'; $('saveStatus').className='status ok';
@@ -795,6 +827,55 @@ async function login(){const st=$('codeStatus'); st.className='status'; st.textC
     CODE=$('codeInput').value.trim(); W=clone(D); while(W.album.length<6) W.album.push({t:'',d:'',s:''}); buildEditor(); show('edit');
   }catch(e){st.textContent='❌ Bağlantı xətası'; st.className='status err';}}
 $('codeBtn').onclick=login; $('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter') login()});
+
+/* ---------- voice message ---------- */
+let curAudio=null;
+const setV=t=>document.querySelectorAll('.vplay').forEach(b=>b.textContent=t);
+function playVoice(){const u=safeUrl(D.voice); if(!u) return false;
+  if(curAudio&&!curAudio.paused){curAudio.pause();curAudio=null;setV('🔊 Səs mesajını dinlə');return true}
+  curAudio=new Audio(u); curAudio.onended=()=>setV('🔊 Səs mesajını dinlə');
+  curAudio.play().then(()=>setV('⏸ Dayandır')).catch(()=>toast('Səs açılmadı 😕')); return true;}
+document.querySelectorAll('.vplay').forEach(b=>b.onclick=playVoice);
+function renderVoiceBox(){const u=safeUrl(W.voice); $('voiceBox').innerHTML=u?`<audio controls src="${esc(u)}"></audio><button class="rm" id="voiceDel">🗑 Səsi sil</button>`:'<div class="lead" style="margin:0">Hələ səs yoxdur.</div>'}
+function vStatus(t,c){const st=$('saveStatus'); st.textContent=t; st.className='status '+(c||'')}
+async function sendVoice(blob,type){
+  if(blob.size>5*1024*1024){vStatus('❌ Fayl 5 MB-dan böyükdür','err');return}
+  const ext=type.includes('mp4')||type.includes('m4a')||type.includes('aac')?'m4a':type.includes('mpeg')||type.includes('mp3')?'mp3':type.includes('ogg')?'ogg':type.includes('wav')?'wav':'webm';
+  vStatus('⏳ Səs yüklənir…');
+  try{W.voice=await uploadBlob(blob,`${ID}/voice-${Date.now()}.${ext}`,type); renderVoiceBox(); vStatus('Səs yükləndi. Sonda “Yadda saxla” bas.','ok')}
+  catch(err){vStatus('❌ Səs yüklənmədi: '+String(err.message||err).slice(0,120),'err')}}
+let rec=null,recT=null;
+async function toggleRec(){const b=$('recBtn');
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){vStatus('❌ Bu brauzer səs yazmağı dəstəkləmir. Səs faylı seç.','err');return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+    const ch=[]; rec=new MediaRecorder(s,mt?{mimeType:mt}:{});
+    rec.ondataavailable=e=>{if(e.data.size) ch.push(e.data)};
+    rec.onstop=()=>{s.getTracks().forEach(t=>t.stop()); clearTimeout(recT); b.textContent='🎙️ Səs yaz'; const type=(rec.mimeType||mt||'audio/webm').split(';')[0]; sendVoice(new Blob(ch,{type}),type)};
+    rec.start(); b.textContent='⏹ Dayandır və yüklə'; recT=setTimeout(()=>{if(rec.state==='recording')rec.stop()},60000);
+  }catch(err){vStatus('❌ Mikrofona icazə verilmədi','err')}}
+
+/* ---------- voice control ---------- */
+function toast(t,ms=2200){const e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
+const norm=s=>String(s).toLowerCase().replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[^a-z0-9 ]/g,' ');
+const NAV=[['miss',/darix|sevirem/],['coupons',/kupon/],['counter',/sayg|sayac/],['album',/albom|sekil|xatire/],['mood',/ehval/],['quiz',/test|sual|oyun/],['plans',/plan|arzu/],['letter',/mektub/],['gift',/hediy|yeni il|qutu/],['home',/ana sehife|ana ekran|esas|geri|evvel|menyu/]];
+function runCmd(alts){const cur=document.querySelector('.screen.active').id;
+  for(const a of alts){const n=norm(a), w=n.split(/\s+/);
+    if(/ses|dinle|oxu/.test(n)&&playVoice()) return true;
+    if(cur==='miss'&&/bas|ureye|yene|bir de|daha/.test(n)){$('heartBtn').click();return true}
+    if(cur==='quiz'){const opts=document.querySelectorAll('#qcard .opt'); const m={a:0,bir:0,birinci:0,b:1,be:1,iki:1,ikinci:1,c:2,ce:2,uc:2,ucuncu:2,d:3,de:3,dord:3,dorduncu:3};
+      for(const x of w){if(x in m&&opts[m[x]]&&!opts[m[x]].disabled){opts[m[x]].click();return true}}}
+    for(const [id,re] of NAV){ if(re.test(n)){ if(id==='home'&&cur==='home') continue; go(id); return true } }
+  } return false;}
+let recog=null,listening=false;
+$('mic').onclick=()=>{ if(!SR) return; if(listening&&recog){recog.stop();return}
+  recog=new SR(); recog.lang='az-AZ'; recog.interimResults=false; recog.maxAlternatives=3;
+  recog.onstart=()=>{listening=true;$('mic').classList.add('on');toast('🎤 Dinləyirəm… de: “darıxdım”, “kuponlar”, “albom”…',4500)};
+  recog.onend=()=>{listening=false;$('mic').classList.remove('on')};
+  recog.onerror=e=>toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Mikrofona icazə ver 🎤':'Eşidə bilmədim, yenidən bas 🙂');
+  recog.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript); toast(runCmd(alts)?'✅ '+alts[0]:'Başa düşmədim: “'+alts[0]+'” 🤔',2600)};
+  try{recog.start()}catch(err){}};
 
 /* ================= BOOT ================= */
 (async()=>{
